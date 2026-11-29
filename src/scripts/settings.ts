@@ -1,6 +1,6 @@
 /**
  * Display settings store. One source of truth for brightness, CRT intensity,
- * display mode and audio. The settings dialog and the hardware controls on the
+ * display mode, screen colour and audio. The settings dialog and the hardware controls on the
  * terminal casing both read and write through here, so they stay in sync.
  * Settings persist in localStorage (when the browser allows it).
  */
@@ -11,10 +11,13 @@ export interface DisplaySettings {
   brightness: number;
   crt: number;
   audio: boolean;
+  /** Screen colour preset, e.g. "amber" (see src/styles/theme.css). */
+  colour: string;
 }
 
 interface Defaults extends DisplaySettings {
   range: [number, number];
+  colours: string[];
 }
 
 const root = document.documentElement;
@@ -33,8 +36,15 @@ function sanitise(input: Partial<DisplaySettings>): DisplaySettings {
     brightness: clamp(Number.isFinite(brightness) ? brightness : defaults.brightness, minB, maxB),
     crt: clamp(Number.isFinite(crt) ? crt : defaults.crt, 0, 1),
     audio: input.audio === true,
+    colour: typeof input.colour === 'string' && colourOptions().includes(input.colour) ? input.colour : defaults.colour,
   };
 }
+
+/** The screen colours visitors can choose, in order. */
+export const colourOptions = (): string[] => (defaults.colours?.length ? defaults.colours : ['amber']);
+
+/** "amber" → "Amber" */
+export const colourLabel = (name: string) => name.charAt(0).toUpperCase() + name.slice(1).replace(/[-_]/g, ' ');
 
 function load(): DisplaySettings {
   try {
@@ -50,6 +60,7 @@ let current = load();
 function apply(settings: DisplaySettings) {
   root.dataset.mode = settings.mode;
   root.dataset.audio = settings.audio ? 'on' : 'off';
+  root.dataset.colour = settings.colour;
   root.style.setProperty('--brightness', String(settings.brightness));
   root.style.setProperty('--crt', String(settings.crt));
 }

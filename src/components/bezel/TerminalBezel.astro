@@ -66,6 +66,7 @@ const [minB, maxB] = display.brightnessRange.map((v) => Math.round(v * 100));
     <div class="bezel__controls" role="group" aria-label="Terminal switches">
       <ToggleSwitch control="mode" label="MODE" name="Terminal mode" checked={display.mode === 'terminal'} />
       <ToggleSwitch control="audio" label="SOUND" name="Sound" checked={false} indicator="audio" />
+      <PushButton label="COLOUR" name="Change display colour" action="colour" layout="stack" />
     </div>
     <span class="bezel-decor" aria-hidden="true"><BezelScrew turn={54} /></span>
     <span class="bezel-decor" aria-hidden="true"><BezelVent louvres="horizontal" class="bezel-vent--side" /></span>

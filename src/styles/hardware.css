@@ -35,7 +35,7 @@ html:not(.js) .hw {
 }
 
 .hw [data-hw-handle]:focus-visible {
-  outline: 2px solid var(--c-amber-hi);
+  outline: 2px solid var(--c-primary-hi);
   outline-offset: 4px;
 }
 
@@ -124,8 +124,8 @@ html.is-turning * {
   width: 2px;
   height: 36%;
   border-radius: 1px;
-  background: var(--c-amber);
-  box-shadow: 0 0 4px rgb(255 179 71 / 0.9);
+  background: var(--c-primary);
+  box-shadow: 0 0 4px rgb(from var(--c-primary) r g b / 0.9);
 }
 
 /* ── Selector dial ──────────────────────────────────────────────────────── */
@@ -171,8 +171,8 @@ html.is-turning * {
 }
 
 .hw-dial__mark.is-current::before {
-  background: var(--c-amber-hi);
-  box-shadow: 0 0 5px var(--c-amber);
+  background: var(--c-primary-hi);
+  box-shadow: 0 0 5px var(--c-primary);
 }
 
 .hw-dial__body[aria-disabled='true'] {
@@ -185,7 +185,7 @@ html.is-turning * {
   min-width: 3.4em;
   padding: 1px 4px 0;
   border-radius: 2px;
-  background: #0a0704;
+  background: color-mix(in srgb, var(--c-bg) 45%, #000);
   box-shadow:
     inset 0 1px 2px #000,
     0 1px 0 rgb(255 236 210 / 0.08);
@@ -194,8 +194,8 @@ html.is-turning * {
   line-height: 1.05;
   letter-spacing: 0.12em;
   text-align: center;
-  color: var(--c-amber);
-  text-shadow: 0 0 4px rgb(255 179 71 / 0.7);
+  color: var(--c-primary);
+  text-shadow: 0 0 4px rgb(from var(--c-primary) r g b / 0.7);
   transition: opacity var(--dur) var(--ease);
 }
 
@@ -269,10 +269,19 @@ html.is-turning * {
 }
 
 /* ── Push button ────────────────────────────────────────────────────────── */
-.hw-push {
+.hw-push--row {
   grid-auto-flow: column;
   align-items: center;
   gap: 7px;
+}
+
+.hw-push--stack .hw-label {
+  order: -1; /* label above, like the switches */
+}
+
+.hw-push--stack .hw-push__button {
+  width: 26px;
+  height: 22px;
 }
 
 .hw-push__button {
@@ -295,10 +304,10 @@ html.is-turning * {
   width: 100%;
   height: 100%;
   border-radius: 2px;
-  background: radial-gradient(ellipse at 50% 35%, #fff0c8, #ffb347 45%, #b8661c);
+  background: radial-gradient(ellipse at 50% 35%, var(--lamp-core), var(--c-primary) 45%, var(--lamp-edge));
   box-shadow:
-    0 2px 0 #6a3a0f,
-    0 0 8px rgb(255 179 71 / 0.7);
+    0 2px 0 color-mix(in srgb, var(--c-primary) 38%, #000),
+    0 0 8px rgb(from var(--c-primary) r g b / 0.7);
   transform: translateY(-1px);
   transition:
     transform 70ms ease-out,
@@ -310,8 +319,8 @@ html.is-turning * {
 .hw-push__button.is-pressed .hw-push__cap {
   transform: translateY(1px);
   box-shadow:
-    0 0 0 #6a3a0f,
-    0 0 14px rgb(255 179 71 / 0.95);
+    0 0 0 color-mix(in srgb, var(--c-primary) 38%, #000),
+    0 0 14px rgb(from var(--c-primary) r g b / 0.95);
   filter: brightness(1.2);
 }
 
@@ -322,7 +331,7 @@ html.is-turning * {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: #3b2b15;
+  background: var(--led-off);
   box-shadow: 0 0 0 1px #0c0906;
   transition:
     background-color var(--dur) var(--ease),
@@ -331,18 +340,18 @@ html.is-turning * {
 
 .hw-led[data-indicator='power'],
 html[data-audio='on'] .hw-led[data-indicator='audio'] {
-  background: #ffc46a;
+  background: var(--led-on);
   box-shadow:
     0 0 0 1px #0c0906,
-    0 0 6px rgb(255 179 71 / 0.9);
+    0 0 6px rgb(from var(--c-primary) r g b / 0.9);
 }
 
 /* Glows as strongly as the CRT effect is set (off at 0). */
 .hw-led[data-indicator='crt'] {
-  background: color-mix(in srgb, #ffc46a calc(var(--fx) * 100%), #3b2b15);
+  background: color-mix(in srgb, var(--led-on) calc(var(--fx) * 100%), var(--led-off));
   box-shadow:
     0 0 0 1px #0c0906,
-    0 0 calc(7px * var(--fx)) rgb(255 179 71 / calc(0.95 * var(--fx)));
+    0 0 calc(7px * var(--fx)) rgb(from var(--c-primary) r g b / calc(0.95 * var(--fx)));
 }
 
 /* LED meter segments light from the left (see .bezel-ledbar in bezel.css). */

@@ -13,11 +13,11 @@
   --screen-bottom: 0px;
   --screen-left: 0px;
 
-  --glow: 0 0 calc(10px * var(--fx)) rgb(255 179 71 / calc(var(--glow-strength) * var(--fx)));
-  --glow-strong: 0 0 calc(4px + 14px * var(--fx)) rgb(255 179 71 / calc(0.2 + 0.5 * var(--fx)));
+  --glow: 0 0 calc(10px * var(--fx)) rgb(from var(--c-primary) r g b / calc(var(--glow-strength) * var(--fx)));
+  --glow-strong: 0 0 calc(4px + 14px * var(--fx)) rgb(from var(--c-primary) r g b / calc(0.2 + 0.5 * var(--fx)));
 
   color-scheme: dark;
-  accent-color: var(--c-amber);
+  accent-color: var(--c-primary);
 }
 
 html[data-mode='clean'] {
@@ -41,7 +41,7 @@ html[data-mode='clean'] {
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--c-amber-muted) var(--c-bg);
+  scrollbar-color: var(--c-primary-muted) var(--c-bg);
   scrollbar-width: thin;
   /* Keep things the browser scrolls to (anchors, keyboard focus) clear of the
      sticky nav and the casing's bottom rail. */
@@ -116,27 +116,27 @@ h3,
 h4 {
   font-weight: 400;
   line-height: 1.1;
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
 }
 
 a {
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
 }
 
 a:hover {
-  color: #fff0d6;
+  color: var(--lamp-core);
 }
 
 ::selection {
-  background: var(--c-amber);
+  background: var(--c-primary);
   color: var(--c-ink);
 }
 
 /* ── Focus: always clearly visible ──────────────────────────────────────── */
 :focus-visible {
-  outline: 2px solid var(--c-amber-hi);
+  outline: 2px solid var(--c-primary-hi);
   outline-offset: 3px;
   border-radius: var(--radius);
 }
@@ -160,7 +160,7 @@ a:hover {
   left: calc(var(--screen-left) + 0.5rem);
   z-index: 1000;
   padding: 0.6rem 1rem;
-  background: var(--c-amber);
+  background: var(--c-primary);
   color: var(--c-ink);
   font-family: var(--font-ui);
   text-transform: uppercase;

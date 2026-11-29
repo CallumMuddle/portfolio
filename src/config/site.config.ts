@@ -47,6 +47,14 @@ export const siteConfig = {
     crt: 0.6,
     /** Interface sounds. Must stay off by default. */
     audio: false,
+    /** Starting screen colour: one of `colours`. */
+    colour: 'amber' as string,
+    /**
+     * Screen colours visitors can choose (Display settings, and the COLOUR
+     * button on the casing, which steps through them in this order).
+     * Each one is defined in src/styles/theme.css.
+     */
+    colours: ['amber', 'yellow', 'green', 'blue', 'white'] as string[],
   },
 
   /** Default dark overlay on project backgrounds (0 = none, 1 = black). Projects can override. */

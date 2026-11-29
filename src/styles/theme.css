@@ -47,25 +47,111 @@
   font-display: swap;
 }
 
-:root {
-  /* ── Colours ─────────────────────────────────────────────────────────── */
+/* ── Display colours ──────────────────────────────────────────────────────
+   The screen's colour scheme. Visitors pick one in Display settings or with
+   the COLOUR button on the casing. Amber is the default (set in
+   src/config/site.config.ts, which also lists which colours are offered and
+   in what order).
+
+   To change a colour, edit its values. To add one, copy a block, give it a
+   new name, and add that name to `display.colours` in site.config.ts.
+   Keep text readable: --c-text and --c-text-dim need at least 4.5:1
+   contrast against --c-bg-2 (check at webaim.org/resources/contrastchecker).
+   Everything else (lines, glows, lamps, code colours) follows automatically. */
+:root,
+[data-colour='amber'] {
   --c-bg: #100d08;            /* main background */
   --c-bg-2: #21180e;          /* secondary background */
-  --c-amber: #ffb347;         /* primary interface colour */
-  --c-amber-hi: #ffd080;      /* bright highlights */
-  --c-amber-muted: #99703c;   /* borders and decoration ONLY (fails AA as small text) */
+  --c-primary: #ffb347;       /* main interface colour */
+  --c-primary-hi: #ffd080;    /* bright highlights */
+  --c-primary-muted: #99703c; /* borders and decoration ONLY (too dim for small text) */
   --c-text: #ffc978;          /* body text */
-  --c-text-dim: #b58648;      /* small secondary text (passes AA on both backgrounds) */
-  --c-metal: #302b25;         /* industrial metal */
-  --c-ink: #120e08;           /* dark text on amber fills */
+  --c-text-dim: #b58648;      /* small secondary text */
+  --c-ink: #120e08;           /* dark text on bright fills */
+  /* How "tinted" covers and backgrounds are recoloured (CSS filters). */
+  --tint-cover: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(0.82) contrast(1.08);
+  --tint-background: grayscale(1) sepia(1) saturate(1.7) hue-rotate(-10deg) brightness(0.78) contrast(1.05);
+}
 
-  /* Derived, used by panels and lines. */
-  --panel-bg: rgb(16 13 8 / 0.9);
-  --panel-bg-strong: rgb(16 13 8 / 0.95);
-  --panel-bg-2: rgb(33 24 14 / 0.9);
-  --line: rgb(255 179 71 / 0.6);
-  --line-soft: rgb(255 179 71 / 0.28);
-  --line-faint: rgb(255 179 71 / 0.12);
+[data-colour='yellow'] {
+  --c-bg: #0f0e06;
+  --c-bg-2: #1f1c0b;
+  --c-primary: #ffd84a;
+  --c-primary-hi: #ffec96;
+  --c-primary-muted: #9a8433;
+  --c-text: #ffe47e;
+  --c-text-dim: #b9a34d;
+  --c-ink: #121006;
+  --tint-cover: grayscale(1) sepia(1) saturate(2.6) hue-rotate(14deg) brightness(0.86) contrast(1.08);
+  --tint-background: grayscale(1) sepia(1) saturate(1.8) hue-rotate(12deg) brightness(0.8) contrast(1.05);
+}
+
+[data-colour='green'] {
+  --c-bg: #06100a;
+  --c-bg-2: #0c1f14;
+  --c-primary: #4dff88;
+  --c-primary-hi: #a8ffc4;
+  --c-primary-muted: #3a8c56;
+  --c-text: #7cffa4;
+  --c-text-dim: #4fae70;
+  --c-ink: #04120a;
+  --tint-cover: grayscale(1) sepia(1) saturate(2.6) hue-rotate(95deg) brightness(0.9) contrast(1.08);
+  --tint-background: grayscale(1) sepia(1) saturate(1.9) hue-rotate(95deg) brightness(0.82) contrast(1.05);
+}
+
+[data-colour='blue'] {
+  --c-bg: #060b12;
+  --c-bg-2: #0c1826;
+  --c-primary: #5ec4ff;
+  --c-primary-hi: #aee0ff;
+  --c-primary-muted: #3c7aa0;
+  --c-text: #8fd5ff;
+  --c-text-dim: #5d9ec6;
+  --c-ink: #05101a;
+  --tint-cover: grayscale(1) sepia(1) saturate(2.6) hue-rotate(168deg) brightness(0.95) contrast(1.08);
+  --tint-background: grayscale(1) sepia(1) saturate(1.9) hue-rotate(168deg) brightness(0.86) contrast(1.05);
+}
+
+[data-colour='white'] {
+  --c-bg: #0b0c0e;
+  --c-bg-2: #17191d;
+  --c-primary: #e3eaf2;
+  --c-primary-hi: #ffffff;
+  --c-primary-muted: #7a838d;
+  --c-text: #d8e0e9;
+  --c-text-dim: #98a2ad;
+  --c-ink: #0c0d10;
+  --tint-cover: grayscale(1) brightness(0.88) contrast(1.1);
+  --tint-background: grayscale(1) brightness(0.8) contrast(1.05);
+}
+
+:root {
+  --c-metal: #302b25;         /* industrial metal (the casing keeps its colour) */
+
+  /* Derived from the display colour; no need to edit. */
+  --c-shade: color-mix(in srgb, var(--c-bg) 60%, #000);
+  --lamp-core: color-mix(in srgb, var(--c-primary-hi) 40%, #fff);
+  --lamp-edge: color-mix(in srgb, var(--c-primary) 68%, #000);
+  --led-on: color-mix(in srgb, var(--c-primary) 60%, var(--c-primary-hi));
+  --led-off: color-mix(in srgb, var(--c-primary) 20%, #0b0907);
+  --panel-bg: rgb(from var(--c-bg) r g b / 0.9);
+  --panel-bg-strong: rgb(from var(--c-bg) r g b / 0.95);
+  --panel-bg-2: rgb(from var(--c-bg-2) r g b / 0.9);
+  --line: rgb(from var(--c-primary) r g b / 0.6);
+  --line-soft: rgb(from var(--c-primary) r g b / 0.28);
+  --line-faint: rgb(from var(--c-primary) r g b / 0.12);
+
+  /* Code-block colours (used by src/config/code-theme.ts). */
+  --code-bg: color-mix(in srgb, var(--c-bg) 62%, #000);
+  --code-fg: var(--c-text);
+  --code-comment: var(--c-text-dim);
+  --code-keyword: var(--c-primary);
+  --code-string: color-mix(in srgb, var(--c-primary-hi) 55%, #fff);
+  --code-number: color-mix(in srgb, var(--c-primary) 70%, var(--c-primary-hi));
+  --code-function: var(--c-primary-hi);
+  --code-type: color-mix(in srgb, var(--c-primary-hi) 60%, var(--c-primary));
+  --code-punctuation: color-mix(in srgb, var(--c-text-dim) 45%, var(--c-text));
+  --code-invalid: #ff7a59;
 
   /* ── Fonts ───────────────────────────────────────────────────────────── */
   --font-display: 'VT323', 'Share Tech Mono', ui-monospace, monospace;      /* big headings */

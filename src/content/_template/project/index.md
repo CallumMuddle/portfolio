@@ -48,12 +48,13 @@ entryId:
   cover              Image beside the card and at the top of the page. 1600×900 recommended.
   coverAlt           Description of the cover for screen readers.
   coverPosition      Which part of the cover to keep when cropped: center, top, "center 30%"…
-  coverTint          amber (tinted until hovered) or none (always full colour).
+  coverTint          amber (tinted in the screen colour until hovered) or none (always full colour).
   background         Full-screen background while this project is in view. 2560×1440 recommended.
   backgroundPosition Which part of the background to keep in view.
   backgroundOverlay  0 to 1. How much to darken the background (default 0.72).
-  backgroundTint     amber, mono or none (keep original colours).
-  accent             Small highlight colour. MUST be in quotes: "#FFB347".
+  backgroundTint     amber (tinted in the screen colour), mono or none (keep original colours).
+  accent             Small highlight colour. MUST be in quotes: "#FFB347". It stays fixed
+                     whichever screen colour visitors choose; leave empty to follow it.
   skills             List of tools and skills.
   links              List of external links shown beside the page.
   featured           true adds a FEATURED tag to the card.

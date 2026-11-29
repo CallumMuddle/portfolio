@@ -191,12 +191,12 @@ Only `title`, `date`, `category` and `description` are required. Anything left e
 | `cover` | `./cover.webp` | Image on the card and at the top of the page |
 | `coverAlt` | `Title screen showing…` | Describes the cover for screen readers |
 | `coverPosition` | `center top` | Which part of the cover to keep when it's cropped |
-| `coverTint` | `amber` or `none` | `amber`: tinted on the timeline until hovered. `none`: always full colour |
+| `coverTint` | `amber` or `none` | `amber`: tinted in the screen colour on the timeline until hovered. `none`: always full colour |
 | `background` | `./background.webp` | Full-screen background while the project is in view |
 | `backgroundPosition` | `center` | Which part of the background to keep in view |
 | `backgroundOverlay` | `0.72` | 0–1: how much to darken the background (higher = darker, easier to read over) |
-| `backgroundTint` | `amber`, `mono` or `none` | Colour treatment of the background. `none` keeps its original colours |
-| `accent` | `"#FFB347"` | Small highlight colour (stripes, timeline marker). **Must be in quotes** |
+| `backgroundTint` | `amber`, `mono` or `none` | Colour treatment of the background. `amber` tints it in the screen colour, `mono` makes it grey, `none` keeps its original colours |
+| `accent` | `"#FFB347"` | Small highlight colour (stripes, timeline marker). It stays the same whichever screen colour is chosen; leave it empty to follow the screen colour. **Must be in quotes** |
 | `skills` | list | Tools and skills, one per line starting with `- ` |
 | `links` | list | External links shown beside the page, each with `label:` and `url:` |
 | `featured` | `true` | Adds a ★ Featured tag to the card |
@@ -354,18 +354,33 @@ Everything visual is controlled from `src/styles/theme.css`. Each line has a com
 
 ### Colours
 
+The screen comes in five colour schemes: **Amber** (the default), **Yellow**, **Green**, **Blue** and **White**. Visitors choose one under *Display colour* in the Display panel, or by pressing the **COLOUR** button on the casing, and their choice is remembered.
+
+Each scheme is a short block near the top of `theme.css`:
+
 ```css
---c-bg: #100d08;          /* main background */
---c-bg-2: #21180e;        /* secondary background */
---c-amber: #ffb347;       /* primary interface colour */
---c-amber-hi: #ffd080;    /* bright highlights */
---c-amber-muted: #99703c; /* borders and decoration only */
---c-text: #ffc978;        /* body text */
---c-text-dim: #b58648;    /* small secondary text */
---c-metal: #302b25;       /* casing metal */
+[data-colour='green'] {
+  --c-bg: #06100a;            /* main background */
+  --c-bg-2: #0c1f14;          /* secondary background */
+  --c-primary: #4dff88;       /* main interface colour */
+  --c-primary-hi: #a8ffc4;    /* bright highlights */
+  --c-primary-muted: #3a8c56; /* borders and decoration only */
+  --c-text: #7cffa4;          /* body text */
+  --c-text-dim: #4fae70;      /* small secondary text */
+  --c-ink: #04120a;           /* dark text on bright buttons */
+  --tint-cover: …;            /* how tinted covers are recoloured */
+  --tint-background: …;       /* how tinted backgrounds are recoloured */
+}
 ```
 
-Change a value, save, and the whole site follows. Keep text colours bright enough to read against the backgrounds: [WebAIM's contrast checker](https://webaim.org/resources/contrastchecker/) should report at least 4.5:1 for `--c-text` and `--c-text-dim` against `--c-bg`. (`--c-amber-muted` is below that, which is why it's only used for decoration.)
+Everything else (lines, glows, the casing's lamps and LEDs, code colours) follows automatically.
+
+- **Change a scheme:** edit its values and save.
+- **Change the default, or which schemes are offered and in what order:** edit `colour` and `colours` under `display` in `src/config/site.config.ts`. To offer only amber, write `colours: ['amber']`.
+- **Add a scheme:** copy a block in `theme.css`, give it a new name (e.g. `[data-colour='red']`), and add `'red'` to `colours`. It appears in the Display panel and in the COLOUR button's cycle.
+- **Keep text readable:** [WebAIM's contrast checker](https://webaim.org/resources/contrastchecker/) should report at least 4.5:1 for `--c-text` and `--c-text-dim` against `--c-bg-2`, and for `--c-ink` against `--c-primary`. (`--c-primary-muted` is dimmer than that, which is why it's only used for decoration.)
+
+The casing's metal (`--c-metal` and the `--metal-…` values) stays the same in every scheme.
 
 ### Fonts
 
@@ -426,6 +441,7 @@ The casing has working controls. Each one mirrors a setting in the **Display** p
 | **ENTRY** dial + read-out | right rail | One click per project: turning it scrolls to that project, highlights it and switches the background. Scrolling the page turns the dial to match. On project pages it becomes **SECTION** and steps through the page's `##` headings |
 | **MODE** switch | left rail | Terminal mode (lever up) or Clean mode (no casing, no CRT effects) |
 | **SOUND** switch + light | left rail | Interface sounds on or off |
+| **COLOUR** button | left rail | Steps through the screen colours (Amber → Yellow → Green → Blue → White). Its light shows the current colour |
 | **RESET** button | bottom rail | Restores the default display settings |
 | LED meter | top rail | How far through the timeline you are (or down the page) |
 
@@ -440,10 +456,14 @@ display: {
   brightnessRange: [0.8, 1.15],// the knob's lowest and highest setting
   crt: 0.6,                    // starting CRT strength, 0 to 1
   audio: false,                // sounds always start off
+  colour: 'amber',             // starting screen colour
+  colours: ['amber', 'yellow', 'green', 'blue', 'white'], // offered, in COLOUR-button order
 },
 ```
 
-**Sounds** are generated by the browser (there are no sound files) and only play after a visitor switches SOUND on. Change the volume with `VOLUME` at the top of `src/scripts/audio.ts`. To use your own sounds, add short files named `tick`, `detent`, `switch` and/or `press` (`.ogg`, `.mp3` or `.wav`, under 50 KB) to `src/assets/audio/`. Any you add replace the generated ones.
+**Sounds** are generated by the browser (there are no sound files) and only play after a visitor switches SOUND on. As well as the controls' clicks, moving the mouse onto a project card on the timeline plays a quiet crackle, like a tube flickering on. It doesn't play on touch screens, or when cards scroll underneath a mouse that isn't moving. Browsers don't allow a page to make any sound until the visitor has clicked or pressed a key on it, so the crackle starts after their first click on each page.
+
+Change the overall volume with `VOLUME` at the top of `src/scripts/audio.ts`, and the card crackle on its own with `HOVER_LEVEL` (`0` turns it off). To use your own sounds, add short files named `tick`, `detent`, `switch`, `press` and/or `hover` (`.ogg`, `.mp3` or `.wav`, under 50 KB) to `src/assets/audio/`. Any you add replace the generated ones.
 
 **Moving or removing controls:** see `TerminalBezel.astro` ([section 13](#13-modify-or-replace-the-terminal-casing)). How far each key press turns a knob is set in `src/scripts/hardware.ts` (`step: 5`, `pageStep: 10`).
 

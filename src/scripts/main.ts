@@ -5,6 +5,7 @@ import { initTimeline, scrollEntryToLine } from './timeline';
 import { initEmbeds, initLightbox } from './media';
 import { getStageElement, initParallax } from './backgrounds';
 import { initHardware } from './hardware';
+import { initHoverSounds } from './audio';
 
 initNav();
 initSettingsPanel();
@@ -13,6 +14,7 @@ initTimeline();
 initParallax(getStageElement());
 initEmbeds();
 initLightbox();
+initHoverSounds('.tl-card'); // a quiet crackle as the mouse moves onto a project (only with sound on)
 
 // Arriving at /#section: fonts and images can shift the page slightly after the
 // browser's first jump, so settle on the target once they've loaded

@@ -60,7 +60,7 @@
   font-family: var(--font-ui);
   font-size: var(--step-1);
   letter-spacing: 0.08em;
-  color: var(--c-amber);
+  color: var(--c-primary);
 }
 
 .readout {
@@ -69,8 +69,8 @@
   gap: 0.25rem 1.25rem;
   margin-block: 1.25rem;
   padding: 0.85rem 1rem;
-  border-left: 2px solid var(--c-amber);
-  background: rgb(255 179 71 / 0.05);
+  border-left: 2px solid var(--c-primary);
+  background: rgb(from var(--c-primary) r g b / 0.05);
   font-family: var(--font-ui);
   font-size: var(--step--1);
   letter-spacing: 0.08em;
@@ -82,7 +82,7 @@
 }
 
 .readout dd {
-  color: var(--c-amber);
+  color: var(--c-primary);
 }
 
 .about__intro {
@@ -123,13 +123,13 @@
    project's background shows between the cards. Cards stay nearly opaque, and
    text sitting directly on the panel uses full amber to keep its contrast. */
 .timeline.panel {
-  --frame-fill: rgb(16 13 8 / 0.6);
+  --frame-fill: rgb(from var(--c-bg) r g b / 0.6);
 }
 
 .timeline .panel__meta,
 .tl-year__label,
 .tl-year__count {
-  color: var(--c-amber);
+  color: var(--c-primary);
 }
 
 .timeline .panel__body {
@@ -162,8 +162,8 @@
 .tl__spine-fill {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, var(--c-amber-muted), var(--c-amber) 12%);
-  box-shadow: 0 0 calc(4px + 8px * var(--fx)) rgb(255 179 71 / 0.8);
+  background: linear-gradient(180deg, var(--c-primary-muted), var(--c-primary) 12%);
+  box-shadow: 0 0 calc(4px + 8px * var(--fx)) rgb(from var(--c-primary) r g b / 0.8);
   transform-origin: top;
   transform: scaleY(var(--tl-progress, 1));
   transition: transform 120ms linear;
@@ -178,10 +178,10 @@
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--c-amber-hi);
+  background: var(--c-primary-hi);
   box-shadow:
-    0 0 4px var(--c-amber-hi),
-    0 0 calc(6px + 12px * var(--fx)) var(--c-amber);
+    0 0 4px var(--c-primary-hi),
+    0 0 calc(6px + 12px * var(--fx)) var(--c-primary);
   transform: translate(-50%, -50%);
   transition: top 120ms linear;
 }
@@ -203,7 +203,7 @@
   font-family: var(--font-ui);
   font-size: var(--step--1);
   letter-spacing: 0.2em;
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
 }
 
 /* ── Year group ─────────────────────────────────────────────────────────── */
@@ -223,7 +223,7 @@
 .tl-year__badge {
   --frame-cut: 8px;
   --frame-fill: var(--c-bg);
-  --frame-line: var(--c-amber);
+  --frame-line: var(--c-primary);
   position: absolute;
   left: var(--spine-x);
   transform: translateX(-50%);
@@ -236,7 +236,7 @@
   font-size: var(--step-2);
   line-height: 1.1;
   letter-spacing: 0.08em;
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
   text-shadow: var(--glow);
   box-shadow: 0 0 0 4px var(--c-bg);
   transition:
@@ -246,8 +246,8 @@
 
 /* Year badges stay dim until the lit spine reaches them. */
 .tl.is-tracking .tl-year:not(.is-lit) .tl-year__badge {
-  --frame-line: var(--c-amber-muted);
-  color: var(--c-amber-muted);
+  --frame-line: var(--c-primary-muted);
+  color: var(--c-primary-muted);
   text-shadow: none;
 }
 
@@ -269,7 +269,7 @@
 }
 
 .tl-entry {
-  --accent: var(--c-amber); /* overridden per project by its `accent` property */
+  --accent: var(--c-primary); /* overridden per project by its `accent` property */
   position: relative;
   padding-left: calc(var(--spine-x) + var(--tl-gap));
 }
@@ -297,9 +297,9 @@
   width: var(--node);
   height: var(--node);
   background: var(--c-bg);
-  border: 2px solid var(--c-amber);
+  border: 2px solid var(--c-primary);
   transform: rotate(45deg);
-  box-shadow: 0 0 calc(6px * var(--fx)) rgb(255 179 71 / 0.7);
+  box-shadow: 0 0 calc(6px * var(--fx)) rgb(from var(--c-primary) r g b / 0.7);
   transition:
     background-color var(--dur) var(--ease),
     border-color var(--dur) var(--ease),
@@ -313,20 +313,20 @@
 }
 
 .tl.is-tracking .tl-entry:not(.is-lit, .is-active)::after {
-  border-color: var(--c-amber-muted);
+  border-color: var(--c-primary-muted);
   box-shadow: none;
 }
 
 /* Hovered or active entry: bright connector, filled node. */
 .tl-entry:hover::before,
 .tl-entry.is-active::before {
-  background: var(--c-amber);
-  box-shadow: 0 0 calc(2px + 6px * var(--fx)) rgb(255 179 71 / 0.8);
+  background: var(--c-primary);
+  box-shadow: 0 0 calc(2px + 6px * var(--fx)) rgb(from var(--c-primary) r g b / 0.8);
 }
 
 .tl-entry.is-active::after {
   background: var(--accent);
-  border-color: var(--c-amber-hi);
+  border-color: var(--c-primary-hi);
   box-shadow: 0 0 calc(4px + 10px * var(--fx)) var(--accent);
   transform: rotate(45deg) scale(1.25);
 }
@@ -449,13 +449,13 @@
 
 .tl-card:hover,
 .tl-entry.is-active .tl-card {
-  --frame-fill: rgb(28 21 12 / 0.94);
-  --frame-line: var(--c-amber);
-  filter: drop-shadow(0 0 calc(2px + 8px * var(--fx)) rgb(255 179 71 / 0.35));
+  --frame-fill: rgb(from var(--c-bg-2) r g b / 0.94);
+  --frame-line: var(--c-primary);
+  filter: drop-shadow(0 0 calc(2px + 8px * var(--fx)) rgb(from var(--c-primary) r g b / 0.35));
 }
 
 .tl-card:has(.tl-card__link:focus-visible) {
-  outline: 2px solid var(--c-amber-hi);
+  outline: 2px solid var(--c-primary-hi);
   outline-offset: 4px;
 }
 
@@ -481,7 +481,7 @@
   font-family: var(--font-ui);
   font-size: var(--step--2);
   letter-spacing: 0.16em;
-  color: var(--c-amber);
+  color: var(--c-primary);
 }
 
 .tl-card__head .stripes {
@@ -494,7 +494,7 @@
 
 .tl-card__flag {
   padding: 0 0.4rem;
-  background: var(--c-amber);
+  background: var(--c-primary);
   color: var(--c-ink);
   font-family: var(--font-ui);
   font-size: var(--step--2);
@@ -503,8 +503,8 @@
 
 .tl-card__flag--draft {
   background: transparent;
-  color: var(--c-amber);
-  border: 1px dashed var(--c-amber);
+  color: var(--c-primary);
+  border: 1px dashed var(--c-primary);
 }
 
 .tl-card__main {
@@ -530,7 +530,7 @@
 }
 
 .tl-card__link {
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
   text-decoration: none;
 }
 
@@ -581,7 +581,7 @@
 
 /* Amber duotone at rest, full colour on hover / when active. */
 .tl-card__media[data-tint='amber'] img {
-  filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(0.82) contrast(1.08);
+  filter: var(--tint-cover);
 }
 
 .tl-card:hover .tl-card__media img,
@@ -604,7 +604,7 @@
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(180deg, transparent 42%, rgb(255 208 128 / 0.22) 50%, transparent 58%);
+  background: linear-gradient(180deg, transparent 42%, rgb(from var(--c-primary-hi) r g b / 0.22) 50%, transparent 58%);
   opacity: 0;
   pointer-events: none;
 }
@@ -635,7 +635,7 @@
   letter-spacing: 0.2em;
   color: var(--c-text-dim);
   background:
-    repeating-linear-gradient(90deg, rgb(255 179 71 / 0.06) 0 1px, transparent 1px 9px),
+    repeating-linear-gradient(90deg, rgb(from var(--c-primary) r g b / 0.06) 0 1px, transparent 1px 9px),
     var(--c-bg-2);
 }
 
@@ -663,7 +663,7 @@
 }
 
 .tl-card:hover .tl-card__open {
-  --frame-fill: var(--c-amber);
+  --frame-fill: var(--c-primary);
   color: var(--c-ink);
   text-shadow: none;
 }
@@ -764,7 +764,7 @@
 
 .directory a {
   --frame-cut: 8px;
-  --frame-fill: rgb(16 13 8 / 0.55);
+  --frame-fill: rgb(from var(--c-bg) r g b / 0.55);
   --frame-line: var(--line-soft);
   display: grid;
   grid-template-columns: auto auto auto minmax(0, 1fr);
@@ -773,13 +773,13 @@
   min-height: 3rem;
   padding: 0.45rem 0.9rem;
   text-decoration: none;
-  color: var(--c-amber);
+  color: var(--c-primary);
 }
 
 .directory a:hover {
-  --frame-fill: rgb(255 179 71 / 0.12);
+  --frame-fill: rgb(from var(--c-primary) r g b / 0.12);
   --frame-line: var(--line);
-  color: var(--c-amber-hi);
+  color: var(--c-primary-hi);
 }
 
 .directory__ch {

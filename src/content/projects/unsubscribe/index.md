@@ -8,7 +8,6 @@ cover: ./cover.webp
 coverAlt: Placeholder artwork of a retro monitor asking "Are you sure you want to leave?"
 background: ./background.webp
 backgroundPosition: center
-accent: "#FFB347"
 skills:
   - Unity
   - C#

@@ -51,6 +51,8 @@ const displayDefaults = {
   brightness: display.brightness,
   crt: display.crt,
   audio: false, // audio is always off until a visitor switches it on
+  colour: display.colours.includes(display.colour) ? display.colour : display.colours[0] ?? 'amber',
+  colours: display.colours,
   range: display.brightnessRange,
 };
 const storageKey = 'portfolio-terminal:display:v1';
@@ -60,6 +62,7 @@ const storageKey = 'portfolio-terminal:display:v1';
 <html
   lang={siteConfig.lang}
   data-mode={display.mode}
+  data-colour={displayDefaults.colour}
   data-display-defaults={JSON.stringify(displayDefaults)}
   data-storage-key={storageKey}
 >
@@ -88,7 +91,7 @@ const storageKey = 'portfolio-terminal:display:v1';
       (function () {
         var d = document.documentElement;
         d.classList.add('js');
-        var s = { mode: displayDefaults.mode, brightness: displayDefaults.brightness, crt: displayDefaults.crt, audio: false };
+        var s = { mode: displayDefaults.mode, brightness: displayDefaults.brightness, crt: displayDefaults.crt, audio: false, colour: displayDefaults.colour };
         try {
           var saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
           if (saved && typeof saved === 'object') {
@@ -101,6 +104,7 @@ const storageKey = 'portfolio-terminal:display:v1';
         if (isNaN(c)) c = displayDefaults.crt;
         d.dataset.mode = s.mode === 'clean' ? 'clean' : 'terminal';
         d.dataset.audio = s.audio ? 'on' : 'off';
+        d.dataset.colour = displayDefaults.colours.indexOf(s.colour) >= 0 ? s.colour : displayDefaults.colour;
         d.style.setProperty('--brightness', String(b));
         d.style.setProperty('--crt', String(c));
       })();

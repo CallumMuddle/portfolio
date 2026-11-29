@@ -11,6 +11,7 @@ export function initSettingsPanel() {
   const crt = form.elements.namedItem('crt') as HTMLInputElement;
   const audio = form.elements.namedItem('audio') as HTMLInputElement;
   const modes = form.querySelectorAll<HTMLInputElement>('input[name="mode"]');
+  const colours = form.querySelectorAll<HTMLInputElement>('input[name="colour"]');
   const out = (name: string) => form.querySelector<HTMLElement>(`[data-output="${name}"]`);
 
   const render = (s: DisplaySettings) => {
@@ -20,6 +21,7 @@ export function initSettingsPanel() {
     crt.setAttribute('aria-valuetext', s.crt === 0 ? 'Off' : `${Math.round(s.crt * 100)} percent`);
     audio.checked = s.audio;
     modes.forEach((m) => (m.checked = m.value === s.mode));
+    colours.forEach((c) => (c.checked = c.value === s.colour));
     const b = out('brightness');
     if (b) b.textContent = `${Math.round(s.brightness * 100)}%`;
     const c = out('crt');
@@ -48,6 +50,14 @@ export function initSettingsPanel() {
     m.addEventListener('change', () => {
       if (!m.checked) return;
       updateSettings({ mode: m.value as DisplaySettings['mode'] }, 'panel');
+      playSound('switch');
+    }),
+  );
+
+  colours.forEach((c) =>
+    c.addEventListener('change', () => {
+      if (!c.checked) return;
+      updateSettings({ colour: c.value }, 'panel');
       playSound('switch');
     }),
   );

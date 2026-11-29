@@ -2,13 +2,21 @@
  * Working hardware on the terminal casing:
  * - BRIGHT and CRT knobs (drag, or arrow keys / Page Up / Page Down / Home / End)
  * - selector dial: projects on the homepage, article sections on project pages
- * - MODE and SOUND switches, RESET button
+ * - MODE and SOUND switches, COLOUR and RESET buttons
  * - CRT / SOUND LEDs and the LED meter
  *
  * Everything reads and writes the same settings store as the Display settings
  * dialog, so the two always agree.
  */
-import { getSettings, onSettingsChange, resetSettings, updateSettings, type DisplaySettings } from './settings';
+import {
+  colourLabel,
+  colourOptions,
+  getSettings,
+  onSettingsChange,
+  resetSettings,
+  updateSettings,
+  type DisplaySettings,
+} from './settings';
 import { playSound } from './audio';
 import { ACTIVE_PROJECT_EVENT, TIMELINE_PROGRESS_EVENT, scrollEntryToLine, type ActiveProjectDetail } from './timeline';
 
@@ -32,6 +40,7 @@ export function initHardware() {
   initKnobs(bezel);
   initSwitches(bezel, announce);
   initReset(bezel, announce);
+  initColour(bezel, announce);
   initDial(bezel);
   initLedBar(bezel);
 }
@@ -182,19 +191,37 @@ function initSwitches(bezel: HTMLElement, announce: Announce) {
   });
 }
 
-// ── Reset ──────────────────────────────────────────────────────────────────
+// ── Push buttons ───────────────────────────────────────────────────────────
+/** Shows the button pressed in briefly (keyboard presses don't trigger :active everywhere). */
+function flashPressed(button: HTMLElement) {
+  button.classList.add('is-pressed');
+  clearTimeout(Number(button.dataset.pressTimer));
+  button.dataset.pressTimer = String(window.setTimeout(() => button.classList.remove('is-pressed'), 160));
+}
+
 function initReset(bezel: HTMLElement, announce: Announce) {
   const button = bezel.querySelector<HTMLButtonElement>('[data-hw-action="reset"]');
   if (!button) return;
-  let timer: number | undefined;
   button.addEventListener('click', () => {
-    button.classList.add('is-pressed');
-    clearTimeout(timer);
-    timer = window.setTimeout(() => button.classList.remove('is-pressed'), 160);
+    flashPressed(button);
     playSound('press');
     resetSettings('hardware');
     announce('Display settings reset to defaults.');
     leaveCasing(announce);
+  });
+}
+
+/** COLOUR steps through the screen colours in the order set in site.config.ts. */
+function initColour(bezel: HTMLElement, announce: Announce) {
+  const button = bezel.querySelector<HTMLButtonElement>('[data-hw-action="colour"]');
+  if (!button) return;
+  button.addEventListener('click', () => {
+    const options = colourOptions();
+    const next = options[(options.indexOf(getSettings().colour) + 1) % options.length]!;
+    flashPressed(button);
+    playSound('press');
+    updateSettings({ colour: next }, 'hardware');
+    announce(`Display colour: ${colourLabel(next)}`);
   });
 }
 
