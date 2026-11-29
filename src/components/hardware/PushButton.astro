@@ -1,0 +1,19 @@
+---
+/** Illuminated push button (used for Reset). */
+interface Props {
+  /** Short label engraved beside the button. */
+  label: string;
+  /** Accessible name (should start with the engraved label). */
+  name: string;
+  action: 'reset';
+}
+
+const { label, name, action } = Astro.props;
+---
+
+<div class="hw hw-push">
+  <button class="hw-push__button" type="button" aria-label={name} data-hw-action={action} data-hw-handle>
+    <span class="hw-push__cap" aria-hidden="true"></span>
+  </button>
+  <span class="hw-label" aria-hidden="true">{label}</span>
+</div>

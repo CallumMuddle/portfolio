@@ -1,0 +1,298 @@
+/* Shared interface pieces: frames, panels, buttons, labels, lights, cursors. */
+
+/* ── Chamfered frame ─────────────────────────────────────────────────────── */
+/* A 1px border with two cut corners (top-left, bottom-right). The diagonal
+   edges are drawn with gradients so the outline stays continuous. */
+.frame {
+  --frame-cut: var(--cut);
+  --frame-line: var(--line);
+  --frame-fill: var(--panel-bg);
+  --diag: linear-gradient(
+    135deg,
+    transparent calc(50% - 0.8px),
+    var(--frame-line) calc(50% - 0.8px) calc(50% + 0.8px),
+    transparent calc(50% + 0.8px)
+  );
+  position: relative;
+  border: 1px solid var(--frame-line);
+  background:
+    var(--diag) top left / var(--frame-cut) var(--frame-cut) no-repeat border-box,
+    var(--diag) bottom right / var(--frame-cut) var(--frame-cut) no-repeat border-box,
+    var(--frame-fill) padding-box;
+  clip-path: polygon(
+    var(--frame-cut) 0,
+    100% 0,
+    100% calc(100% - var(--frame-cut)),
+    calc(100% - var(--frame-cut)) 100%,
+    0 100%,
+    0 var(--frame-cut)
+  );
+}
+
+/* ── Panels ─────────────────────────────────────────────────────────────── */
+.panel {
+  --frame-cut: 18px;
+  box-shadow: inset 0 0 calc(30px * var(--fx)) rgb(255 179 71 / calc(0.1 * var(--fx)));
+}
+
+.panel__head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  flex-wrap: wrap;
+  min-height: 2.75rem;
+  padding: 0.55rem clamp(1rem, 2vw, 1.5rem) 0.5rem 1.4rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(90deg, rgb(255 179 71 / 0.1), transparent 60%);
+}
+
+.panel__tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.15rem 1.1rem 0.15rem 0.6rem;
+  background: var(--c-amber);
+  color: var(--c-ink);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 0.6rem) 100%, 0 100%);
+  box-shadow: var(--glow);
+}
+
+.panel__tag svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+
+.panel__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: var(--glow);
+}
+
+.panel__title small {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  color: var(--c-text-dim);
+  letter-spacing: 0.12em;
+  margin-left: 0.6em;
+}
+
+.panel__meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--c-text-dim);
+}
+
+.panel__body {
+  position: relative;
+  padding: clamp(1rem, 0.6rem + 2vw, 2rem);
+}
+
+/* Crosshair registration marks in panel corners (decorative). */
+.panel__marks::before,
+.panel__marks::after {
+  content: '+';
+  position: absolute;
+  font-family: var(--font-ui);
+  font-size: 1.1rem;
+  line-height: 1;
+  color: var(--c-amber-muted);
+  pointer-events: none;
+}
+
+.panel__marks::before {
+  top: 0.6rem;
+  right: 0.8rem;
+}
+
+.panel__marks::after {
+  bottom: 0.5rem;
+  left: 0.8rem;
+}
+
+/* ── Hazard / tick stripes ──────────────────────────────────────────────── */
+.stripes {
+  display: inline-block;
+  flex: none;
+  width: 3.25rem;
+  height: 0.75rem;
+  background: repeating-linear-gradient(-60deg, var(--c-amber) 0 3px, transparent 3px 8px);
+  opacity: 0.9;
+}
+
+/* ── Labels and text helpers ────────────────────────────────────────────── */
+.label {
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--c-text-dim);
+}
+
+.label--bright {
+  color: var(--c-amber);
+}
+
+.glow {
+  text-shadow: var(--glow);
+}
+
+.display {
+  font-family: var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--c-amber-hi);
+  text-shadow: var(--glow);
+}
+
+/* ── Buttons ────────────────────────────────────────────────────────────── */
+.btn {
+  --frame-cut: 9px;
+  --frame-fill: rgb(16 13 8 / 0.75);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.15rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-amber);
+  text-shadow: var(--glow);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.btn svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+}
+
+.btn:hover,
+.btn[aria-expanded='true'] {
+  --frame-fill: rgb(255 179 71 / 0.16);
+  color: var(--c-amber-hi);
+}
+
+.btn:active {
+  --frame-fill: rgb(255 179 71 / 0.28);
+}
+
+.btn--primary {
+  --frame-fill: var(--c-amber);
+  --frame-line: var(--c-amber-hi);
+  color: var(--c-ink);
+  text-shadow: none;
+}
+
+.btn--primary:hover {
+  --frame-fill: var(--c-amber-hi);
+  color: var(--c-ink);
+}
+
+/* Inline SVG icons inherit text colour. */
+.icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* ── Chips ──────────────────────────────────────────────────────────────── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.12rem 0.55rem;
+  border: 1px solid var(--line-soft);
+  background: rgb(255 179 71 / 0.06);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--c-amber);
+}
+
+/* ── Status lights ──────────────────────────────────────────────────────── */
+.led {
+  display: inline-block;
+  flex: none;
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--c-amber);
+  box-shadow: 0 0 calc(3px + 6px * var(--fx)) rgb(255 179 71 / 0.8);
+}
+
+.led[data-kind='active'] {
+  background: var(--c-amber-hi);
+  box-shadow: 0 0 calc(4px + 8px * var(--fx)) var(--c-amber-hi);
+}
+
+.led[data-kind='paused'],
+.led[data-kind='archived'] {
+  background: transparent;
+  border: 1px solid var(--c-amber);
+  box-shadow: none;
+}
+
+.led[data-kind='other'] {
+  border-radius: 50%;
+}
+
+/* ── Blinking terminal cursor ───────────────────────────────────────────── */
+/* Blinks five times then stays solid, so it never distracts for long. */
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.95em;
+  margin-left: 0.12em;
+  vertical-align: -0.08em;
+  background: currentColor;
+  box-shadow: var(--glow);
+  animation: cursor-blink calc(1.1s * var(--speed)) steps(1, end) 5;
+}
+
+@keyframes cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ── Rules ──────────────────────────────────────────────────────────────── */
+.rule {
+  height: 1px;
+  border: 0;
+  background: linear-gradient(90deg, var(--line), var(--line-faint));
+}

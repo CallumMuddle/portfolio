@@ -1,0 +1,54 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  GitLab CI/CD: builds the site and publishes it with GitLab Pages.
+#
+#  - Pushing to the default branch (usually `main`) builds, checks and publishes.
+#  - Pushing any other branch, or opening a merge request, builds and checks
+#    only, so mistakes are caught before they reach the live site.
+#
+#  The address the site lives at (and so its base path) is read automatically
+#  from GitLab's CI_PAGES_URL by astro.config.ts. See "Deploy with GitLab Pages"
+#  in README.md for custom domains and the SITE_URL / BASE_PATH variables.
+# ─────────────────────────────────────────────────────────────────────────────
+
+image: node:24
+
+variables:
+  npm_config_cache: '$CI_PROJECT_DIR/.npm'
+
+# Reuse downloaded packages between pipelines (refreshed when the lock file changes).
+cache:
+  key:
+    files:
+      - package-lock.json
+  paths:
+    - .npm/
+
+# Check every branch and merge request without publishing.
+check:
+  stage: test
+  script:
+    - npm ci
+    - npm run check
+    - npm run build
+    - npm run check-links
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
+
+# Build and publish the default branch. GitLab Pages serves whatever this job
+# leaves in a folder called `public`, so the built site (dist/) is moved there.
+# (The project's own public/ folder of static files has already been copied
+# into dist/ by the build, so it's safe to replace.)
+pages:
+  stage: deploy
+  script:
+    - npm ci
+    - npm run build
+    - npm run check-links
+    - rm -rf public
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

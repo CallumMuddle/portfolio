@@ -1,0 +1,15 @@
+---
+/**
+ * Segmented LED meter on the casing. Shows how far through the project
+ * timeline you are on the homepage, and how far down the page elsewhere.
+ * Decorative: driven by src/scripts/hardware.ts via [data-led-bar].
+ */
+interface Props {
+  segments?: number;
+}
+const { segments = 10 } = Astro.props;
+---
+
+<span class="bezel-ledbar" data-led-bar aria-hidden="true">
+  {Array.from({ length: segments }, () => <i />)}
+</span>

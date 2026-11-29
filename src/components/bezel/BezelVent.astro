@@ -1,0 +1,11 @@
+---
+/** A ventilation grille: a dark recess with metal louvres. */
+interface Props {
+  /** Direction the louvres run. */
+  louvres?: 'horizontal' | 'vertical';
+  class?: string;
+}
+const { louvres = 'horizontal', class: className } = Astro.props;
+---
+
+<span class:list={['bezel-vent', `bezel-vent--${louvres}`, className]}></span>

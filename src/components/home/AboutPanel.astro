@@ -1,0 +1,91 @@
+---
+/** About Me, presented as an operator record. Text comes from src/content/about/index.md. */
+import { getEntry, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import Panel from '../ui/Panel.astro';
+import Icon from '../ui/Icon.astro';
+import { url } from '../../lib/url';
+import { getProjects } from '../../lib/projects';
+
+const about = await getEntry('about', 'about');
+if (!about) throw new Error('Missing src/content/about/index.md');
+const { Content } = await render(about);
+const d = about.data;
+const entries = (await getProjects()).length;
+const cvHref = d.cv ? url(`about/${d.cv.replace(/^\.?\//, '')}`) : undefined;
+---
+
+<Panel id="top" tag="About" icon="user" labelledby="about-name" meta={d.handle ? `ID // ${d.handle}` : undefined}>
+  <div class="about__grid">
+    <figure class="about__media frame">
+      {
+        d.portrait ? (
+          <Image
+            src={d.portrait}
+            alt={d.portraitAlt ?? ''}
+            widths={[360, 560, 800]}
+            sizes="(min-width: 1240px) 420px, (min-width: 760px) 36vw, 92vw"
+            loading="eager"
+          />
+        ) : (
+          <div class="no-signal">NO IMAGE</div>
+        )
+      }
+      <figcaption class="label" aria-hidden="true">
+        <span>IMG_01</span><span>REC ●</span>
+      </figcaption>
+    </figure>
+
+    <div class="about__text">
+      <p class="about__kicker label" aria-hidden="true">// Operator record</p>
+      <h1 class="about__name" id="about-name">{d.name}<span class="cursor" aria-hidden="true"></span></h1>
+      {d.role && <p class="about__role">{d.role}</p>}
+
+      <dl class="readout">
+        {d.handle && (<><dt>Handle</dt><dd>{d.handle}</dd></>)}
+        {d.location && (<><dt>Location</dt><dd>{d.location}</dd></>)}
+        {d.status && (<><dt>Status</dt><dd>{d.status}</dd></>)}
+        <dt>Archive</dt>
+        <dd>{entries} {entries === 1 ? 'entry' : 'entries'}</dd>
+      </dl>
+
+      <div class="about__intro">
+        <Content />
+      </div>
+
+      <div class="about__lists">
+        {
+          d.interests.length > 0 && (
+            <div>
+              <h2 class="label label--bright">Interests</h2>
+              <ul class="chips">{d.interests.map((item) => <li class="chip">{item}</li>)}</ul>
+            </div>
+          )
+        }
+        {
+          d.expertise.length > 0 && (
+            <div>
+              <h2 class="label label--bright">Areas of expertise</h2>
+              <ul class="chips">{d.expertise.map((item) => <li class="chip">{item}</li>)}</ul>
+            </div>
+          )
+        }
+      </div>
+
+      <div class="about__actions">
+        <a class="btn btn--primary frame" href="#timeline">
+          Access project log
+          <Icon name="arrowDown" />
+        </a>
+        {
+          cvHref && (
+            <a class="btn frame" href={cvHref} download>
+              <Icon name="download" />
+              {d.cvLabel ?? 'Download CV'}
+            </a>
+          )
+        }
+      </div>
+    </div>
+  </div>
+</Panel>

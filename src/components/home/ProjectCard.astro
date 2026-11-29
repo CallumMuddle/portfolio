@@ -1,0 +1,93 @@
+---
+/** One timeline card. Everything shown comes from the project's frontmatter. */
+import { Image } from 'astro:assets';
+import Icon from '../ui/Icon.astro';
+import { statusKind, type Project } from '../../lib/projects';
+import { backgroundSrcset } from '../../lib/images';
+
+interface Props {
+  project: Project;
+  side: 'left' | 'right';
+  /** Row within the year group (for the staggered two-sided layout). */
+  row: number;
+  /** Hidden until "See More Entries". */
+  overflow: boolean;
+}
+
+const { project: p, side, row, overflow } = Astro.props;
+const d = p.data;
+const titleId = `entry-${p.id}-title`;
+
+// The homepage background switches to this while the card is in the middle of
+// the screen. Only the URLs are written here; nothing downloads until needed.
+const bg = d.background ? await backgroundSrcset(d.background) : undefined;
+---
+
+<li
+  class="tl-entry"
+  id={`entry-${p.id}`}
+  data-side={side}
+  data-project={p.id}
+  data-title={d.title}
+  data-entry={p.entryLabel}
+  data-overflow={overflow ? '' : undefined}
+  data-bg-src={bg?.src}
+  data-bg-srcset={bg?.srcset}
+  data-bg-position={bg ? d.backgroundPosition : undefined}
+  data-bg-overlay={bg ? d.backgroundOverlay : undefined}
+  data-bg-tint={bg ? d.backgroundTint : undefined}
+  style={`--row: ${row}${d.accent ? `; --accent: ${d.accent}` : ''}`}
+>
+  <article class="tl-card frame" aria-labelledby={titleId}>
+    <div class="tl-card__head">
+      <span class="tl-card__entry">{p.entryLabel}</span>
+      {d.featured && <span class="tl-card__flag">★ Featured</span>}
+      {d.draft && <span class="tl-card__flag tl-card__flag--draft">Draft</span>}
+      <span class="stripes" aria-hidden="true"></span>
+    </div>
+
+    <div class="tl-card__main">
+      <div class="tl-card__text">
+        <h4 class="tl-card__title" id={titleId}>
+          <a class="tl-card__link" href={p.url}>{d.title}</a>
+        </h4>
+        <p class="tl-card__meta label">
+          <time datetime={p.isoDate}>{p.dateLabel}</time>
+          <span>{d.category}</span>
+        </p>
+        <p class="tl-card__desc">{d.description}</p>
+      </div>
+
+      <div class="tl-card__media" data-tint={d.coverTint}>
+        {
+          d.cover ? (
+            <Image
+              src={d.cover}
+              alt={d.coverAlt ?? ''}
+              widths={[320, 480, 720]}
+              sizes="(min-width: 1240px) 250px, (min-width: 760px) 22vw, 92vw"
+              style={`object-position: ${d.coverPosition}`}
+            />
+          ) : (
+            <div class="no-signal" aria-hidden="true">NO SIGNAL</div>
+          )
+        }
+      </div>
+    </div>
+
+    <div class="tl-card__foot">
+      {
+        d.status && (
+          <span class="tl-card__status label">
+            <span class="led" data-kind={statusKind(d.status)} aria-hidden="true" />
+            Status: {d.status}
+          </span>
+        )
+      }
+      <span class="tl-card__open btn frame" aria-hidden="true">
+        Open entry
+        <Icon name="chevronRight" />
+      </span>
+    </div>
+  </article>
+</li>

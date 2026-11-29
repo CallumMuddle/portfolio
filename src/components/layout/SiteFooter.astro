@@ -1,0 +1,11 @@
+---
+import { siteConfig } from '../../config/site.config';
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <div class="site-footer__inner container label">
+    <span>© {year} {siteConfig.name}</span>
+    <span aria-hidden="true">{siteConfig.unit.model} · {siteConfig.unit.version} · Unit online</span>
+  </div>
+</footer>

@@ -1,0 +1,353 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   HARDWARE: the working knobs, dial, switches, button and LEDs on the casing.
+   They need JavaScript, so they're hidden without it (the Display settings
+   dialog is the full alternative). Parts keep fixed sizes, scaled only
+   slightly with the rail width.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+html:not(.js) .hw {
+  display: none;
+}
+
+.hw {
+  display: grid;
+  justify-items: center;
+  gap: 5px;
+}
+
+/* Engraved label under/over a control. */
+.hw-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--metal-engrave);
+  text-shadow: 0 1px 0 rgb(0 0 0 / 0.85);
+}
+
+.hw [data-hw-handle] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hw [data-hw-handle]:focus-visible {
+  outline: 2px solid var(--c-amber-hi);
+  outline-offset: 4px;
+}
+
+html.is-turning,
+html.is-turning * {
+  cursor: grabbing !important;
+}
+
+/* ── Knob ───────────────────────────────────────────────────────────────── */
+.hw-knob {
+  --size: clamp(32px, 58cqw, 40px);
+}
+
+.hw-knob__body,
+.hw-dial__body {
+  position: relative;
+  display: block;
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: #0b0907;
+  box-shadow:
+    inset 0 1px 3px #000,
+    0 1px 0 rgb(255 236 210 / 0.09);
+  cursor: grab;
+  touch-action: none; /* dragging a knob never scrolls the page */
+}
+
+.hw-knob__body:focus-visible,
+.hw-dial__body:focus-visible {
+  outline-offset: 8px;
+}
+
+/* Scale: 11 ticks round a 270° arc. */
+.hw-knob__body::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(from -136deg, rgb(255 236 210 / 0.42) 0 2deg, transparent 2deg 27deg);
+  -webkit-mask-image:
+    radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)),
+    conic-gradient(from -137deg, #000 0 274deg, transparent 274deg);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(closest-side, transparent calc(100% - 3.5px), #000 calc(100% - 3px)),
+    conic-gradient(from -137deg, #000 0 274deg, transparent 274deg);
+  mask-composite: intersect;
+  pointer-events: none;
+}
+
+/* Knurled skirt that turns. */
+.hw-knob__cap,
+.hw-dial__cap {
+  position: absolute;
+  inset: 3px;
+  border-radius: 50%;
+  background: repeating-conic-gradient(#4b4137 0 5deg, #1b1713 5deg 10deg);
+  box-shadow:
+    0 2px 3px rgb(0 0 0 / 0.75),
+    0 0 0 1px #0a0806;
+  transform: rotate(var(--turn, 0deg));
+  transition: transform 90ms linear;
+}
+
+/* Lit face: counter-rotated so the highlight stays top-left while it turns. */
+.hw-knob__cap::before,
+.hw-dial__cap::before {
+  content: '';
+  position: absolute;
+  inset: 16%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #7c705f, #3d352c 55%, #221d18);
+  box-shadow:
+    inset 0 1px 0 rgb(255 240 220 / 0.18),
+    0 1px 2px rgb(0 0 0 / 0.6);
+  transform: rotate(calc(var(--turn, 0deg) * -1));
+}
+
+/* Glowing pointer line. */
+.hw-knob__pointer,
+.hw-dial__pointer {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 6%;
+  width: 2px;
+  height: 36%;
+  border-radius: 1px;
+  background: var(--c-amber);
+  box-shadow: 0 0 4px rgb(255 179 71 / 0.9);
+}
+
+/* ── Selector dial ──────────────────────────────────────────────────────── */
+.hw-dial {
+  --size: clamp(38px, 72cqw, 48px);
+}
+
+.hw-dial__cap {
+  /* chunkier flutes than the knobs */
+  background: repeating-conic-gradient(#51463b 0 12deg, #1c1814 12deg 24deg);
+  transition: transform 160ms cubic-bezier(0.3, 1.4, 0.5, 1); /* small overshoot, like a detent */
+}
+
+.hw-dial__pointer {
+  width: 3px;
+  left: calc(50% - 1.5px);
+  height: 40%;
+}
+
+/* One dot per click-stop; the current one lights up. */
+.hw-dial__marks {
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+}
+
+.hw-dial__mark {
+  position: absolute;
+  inset: 0;
+  transform: rotate(var(--a));
+}
+
+.hw-dial__mark::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 1.5px);
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgb(255 236 210 / 0.3);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.5);
+}
+
+.hw-dial__mark.is-current::before {
+  background: var(--c-amber-hi);
+  box-shadow: 0 0 5px var(--c-amber);
+}
+
+.hw-dial__body[aria-disabled='true'] {
+  cursor: default;
+  opacity: 0.55;
+}
+
+/* Small amber read-out under the dial. */
+.hw-readout {
+  min-width: 3.4em;
+  padding: 1px 4px 0;
+  border-radius: 2px;
+  background: #0a0704;
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 1px 0 rgb(255 236 210 / 0.08);
+  font-family: var(--font-display);
+  font-size: 13px;
+  line-height: 1.05;
+  letter-spacing: 0.12em;
+  text-align: center;
+  color: var(--c-amber);
+  text-shadow: 0 0 4px rgb(255 179 71 / 0.7);
+  transition: opacity var(--dur) var(--ease);
+}
+
+.hw-dial.is-idle .hw-readout {
+  opacity: 0.45;
+  text-shadow: none;
+}
+
+/* ── Toggle switch ──────────────────────────────────────────────────────── */
+.hw-switch__body {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #2d2721, #191511);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.6),
+    inset 0 1px 0 rgb(255 240 220 / 0.1),
+    0 1px 2px rgb(0 0 0 / 0.6);
+  cursor: pointer;
+}
+
+/* Threaded bushing the lever pivots on. */
+.hw-switch__body::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #8b7d6a, #3a322a 70%);
+  box-shadow:
+    0 0 0 1px #0b0907,
+    0 1px 2px rgb(0 0 0 / 0.7);
+}
+
+/* Lever: points up when on, down when off. */
+.hw-switch__lever {
+  position: absolute;
+  left: calc(50% - 3px);
+  bottom: 50%;
+  width: 6px;
+  height: 14px;
+  border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #5d5246, #b2a089 45%, #4a4036);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.6);
+  transform-origin: 50% 100%;
+  transform: rotate(180deg);
+  transition: transform 110ms cubic-bezier(0.5, 0, 0.3, 1.4);
+}
+
+.hw-switch__lever::after {
+  /* ball tip */
+  content: '';
+  position: absolute;
+  left: -1px;
+  top: -2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d8c8b0, #6e6253 70%);
+}
+
+.hw-switch__body[aria-checked='true'] .hw-switch__lever {
+  transform: rotate(0deg);
+}
+
+/* ── Push button ────────────────────────────────────────────────────────── */
+.hw-push {
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.hw-push__button {
+  display: block;
+  width: 36px;
+  height: 17px;
+  padding: 2px;
+  border: 0;
+  border-radius: 4px;
+  background: #0b0907;
+  box-shadow:
+    inset 0 1px 2px #000,
+    0 1px 0 rgb(255 236 210 / 0.08),
+    0 0 0 1px rgb(0 0 0 / 0.5);
+  cursor: pointer;
+}
+
+.hw-push__cap {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 2px;
+  background: radial-gradient(ellipse at 50% 35%, #fff0c8, #ffb347 45%, #b8661c);
+  box-shadow:
+    0 2px 0 #6a3a0f,
+    0 0 8px rgb(255 179 71 / 0.7);
+  transform: translateY(-1px);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out,
+    filter 70ms ease-out;
+}
+
+.hw-push__button:active .hw-push__cap,
+.hw-push__button.is-pressed .hw-push__cap {
+  transform: translateY(1px);
+  box-shadow:
+    0 0 0 #6a3a0f,
+    0 0 14px rgb(255 179 71 / 0.95);
+  filter: brightness(1.2);
+}
+
+/* ── Indicator LEDs ─────────────────────────────────────────────────────── */
+.hw-led {
+  display: inline-block;
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #3b2b15;
+  box-shadow: 0 0 0 1px #0c0906;
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease);
+}
+
+.hw-led[data-indicator='power'],
+html[data-audio='on'] .hw-led[data-indicator='audio'] {
+  background: #ffc46a;
+  box-shadow:
+    0 0 0 1px #0c0906,
+    0 0 6px rgb(255 179 71 / 0.9);
+}
+
+/* Glows as strongly as the CRT effect is set (off at 0). */
+.hw-led[data-indicator='crt'] {
+  background: color-mix(in srgb, #ffc46a calc(var(--fx) * 100%), #3b2b15);
+  box-shadow:
+    0 0 0 1px #0c0906,
+    0 0 calc(7px * var(--fx)) rgb(255 179 71 / calc(0.95 * var(--fx)));
+}
+
+/* LED meter segments light from the left (see .bezel-ledbar in bezel.css). */
+.bezel-ledbar i {
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
+}

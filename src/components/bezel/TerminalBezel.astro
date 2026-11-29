@@ -1,0 +1,99 @@
+---
+/**
+ * The physical terminal casing around the screen (desktop and laptop).
+ *
+ * Built as a nine-slice grid: four corners, four rails and the screen in the
+ * middle. One masked metal layer runs underneath everything so the texture
+ * and lighting are continuous, and every detail (screws, plates, vents,
+ * lamps, knobs) is a small fixed-size part, so nothing stretches.
+ *
+ * - Thickness, metal colours and screen rounding: src/styles/theme.css
+ * - Labels: `unit` in src/config/site.config.ts
+ * - Styles: src/styles/bezel.css (casing) and src/styles/hardware.css (controls)
+ *
+ * Decoration is hidden from assistive technology. The working hardware
+ * (src/components/hardware) stays accessible, and every control also exists
+ * in the Display settings dialog, so none of it is ever the only way in.
+ */
+import BezelScrew from './BezelScrew.astro';
+import BezelVent from './BezelVent.astro';
+import BezelLamp from './BezelLamp.astro';
+import Knob from '../hardware/Knob.astro';
+import Dial from '../hardware/Dial.astro';
+import ToggleSwitch from '../hardware/ToggleSwitch.astro';
+import PushButton from '../hardware/PushButton.astro';
+import LedBar from '../hardware/LedBar.astro';
+import { siteConfig } from '../../config/site.config';
+
+interface Props {
+  page: 'home' | 'project' | 'error';
+}
+
+const { page } = Astro.props;
+const { unit, callsign, display } = siteConfig;
+const [minB, maxB] = display.brightnessRange.map((v) => Math.round(v * 100));
+---
+
+<div class="bezel" data-bezel>
+  <div class="bezel__metal" aria-hidden="true"></div>
+  <div class="bezel__bevel" aria-hidden="true"></div>
+  <div class="bezel__screen" aria-hidden="true"></div>
+
+  <div class="bezel__corner bezel__corner--tl" aria-hidden="true"><BezelScrew turn={23} /></div>
+  <div class="bezel__corner bezel__corner--tr" aria-hidden="true"><BezelScrew turn={71} /></div>
+  <div class="bezel__corner bezel__corner--bl" aria-hidden="true"><BezelScrew turn={-38} /></div>
+  <div class="bezel__corner bezel__corner--br" aria-hidden="true"><BezelScrew turn={12} /></div>
+
+  <div class="bezel__rail bezel__rail--top" aria-hidden="true">
+    <span class="bezel-plate bezel-plate--id">
+      <svg class="bezel-plate__logo" viewBox="0 0 26 22">
+        <path d="M13 2 24.5 21h-23z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="bevel"></path>
+        <path d="M8.6 15.5h8.8" stroke="currentColor" stroke-width="2.2"></path>
+      </svg>
+      <span class="bezel-plate__text">
+        <span class="bezel-plate__model">{unit.model}</span>
+        <span class="bezel-plate__sub">{unit.subtitle}</span>
+      </span>
+    </span>
+    <span class="bezel__spacer"></span>
+    <span class="bezel-hazard"></span>
+    <LedBar segments={10} />
+    <span class="bezel-slot"></span>
+  </div>
+
+  <div class="bezel__rail bezel__rail--left">
+    <BezelLamp shape="tall" label="PWR" class="bezel-decor" />
+    <div class="bezel__controls" role="group" aria-label="Terminal switches">
+      <ToggleSwitch control="mode" label="MODE" name="Terminal mode" checked={display.mode === 'terminal'} />
+      <ToggleSwitch control="audio" label="SOUND" name="Sound" checked={false} indicator="audio" />
+    </div>
+    <span class="bezel-decor" aria-hidden="true"><BezelScrew turn={54} /></span>
+    <span class="bezel-decor" aria-hidden="true"><BezelVent louvres="horizontal" class="bezel-vent--side" /></span>
+    <span class="bezel-decor" aria-hidden="true"><BezelScrew turn={-17} /></span>
+  </div>
+
+  <div class="bezel__rail bezel__rail--right">
+    <span class="bezel__rail-screw" aria-hidden="true"><BezelScrew turn={-61} /></span>
+    <div class="bezel__controls" role="group" aria-label="Terminal controls">
+      <Knob control="brightness" label="BRIGHT" name="Brightness" min={minB} max={maxB} value={Math.round(display.brightness * 100)} />
+      <Knob control="crt" label="CRT" name="CRT intensity" min={0} max={100} value={Math.round(display.crt * 100)} indicator="crt" />
+      <Dial page={page} />
+      <slot />
+    </div>
+    <span class="bezel__rail-decor" aria-hidden="true">
+      <BezelVent louvres="horizontal" class="bezel-vent--side" />
+      <span class="bezel-hazard bezel-hazard--tall"></span>
+      <BezelScrew turn={33} />
+    </span>
+  </div>
+
+  <div class="bezel__rail bezel__rail--bottom">
+    <span class="bezel-plate bezel-plate--status" aria-hidden="true">
+      <span class="bezel-plate__ticks">///</span>
+      {unit.status}
+      <span class="bezel-dot"></span>
+    </span>
+    <PushButton label="RESET" name="Reset display settings" action="reset" />
+    <span class="bezel-plate bezel-plate--version" aria-hidden="true">{unit.version} // {callsign} //</span>
+  </div>
+</div>

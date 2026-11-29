@@ -1,0 +1,10 @@
+/* Loads every stylesheet in order. To change colours or fonts, edit theme.css. */
+@import './theme.css';
+@import './base.css';
+@import './ui.css';
+@import './nav.css';
+@import './home.css';
+@import './project.css';
+@import './crt.css';
+@import './bezel.css';
+@import './hardware.css';

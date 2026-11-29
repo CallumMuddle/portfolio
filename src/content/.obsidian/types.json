@@ -1,0 +1,27 @@
+{
+  "types": {
+    "title": "text",
+    "date": "date",
+    "displayDate": "text",
+    "category": "text",
+    "description": "text",
+    "status": "text",
+    "cover": "text",
+    "coverAlt": "text",
+    "coverPosition": "text",
+    "coverTint": "text",
+    "background": "text",
+    "backgroundPosition": "text",
+    "backgroundOverlay": "number",
+    "backgroundTint": "text",
+    "accent": "text",
+    "skills": "multitext",
+    "featured": "checkbox",
+    "draft": "checkbox",
+    "entryId": "number",
+    "interests": "multitext",
+    "expertise": "multitext",
+    "portrait": "text",
+    "portraitAlt": "text"
+  }
+}

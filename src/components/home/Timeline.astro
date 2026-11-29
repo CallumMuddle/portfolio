@@ -1,0 +1,97 @@
+---
+/**
+ * Project timeline. Built automatically from src/content/projects:
+ * newest first, grouped by year, alternating sides.
+ * How many show before "See More Entries" is set in site.config.ts.
+ */
+import Panel from '../ui/Panel.astro';
+import ProjectCard from './ProjectCard.astro';
+import { siteConfig } from '../../config/site.config';
+import { getProjects, groupByYear } from '../../lib/projects';
+
+const projects = await getProjects();
+const groups = groupByYear(projects);
+const limit = Math.max(1, siteConfig.timeline.initialVisible);
+const hiddenCount = Math.max(0, projects.length - limit);
+
+// Oldest year = volume 01.
+const yearsAscending = [...new Set(projects.map((p) => p.year))].sort((a, b) => a - b);
+const volume = (year: number) => String(yearsAscending.indexOf(year) + 1).padStart(2, '0');
+
+const indexOf = (id: string) => projects.findIndex((p) => p.id === id);
+---
+
+<Panel
+  id="timeline"
+  class="timeline"
+  tag="Archive"
+  icon="folder"
+  title="Project log"
+  meta={`${projects.length} ${projects.length === 1 ? 'entry' : 'entries'}`}
+  marks
+>
+  {
+    projects.length === 0 ? (
+      <p class="tl-empty label">No entries yet. Add a project folder to src/content/projects.</p>
+    ) : (
+      <div class="tl" data-timeline data-reveal={siteConfig.features.cardReveal ? '' : undefined}>
+        <div class="tl__spine" aria-hidden="true">
+          <div class="tl__spine-fill" data-spine-fill />
+        </div>
+        <div class="tl__cap" aria-hidden="true">
+          <span class="tl__cap-label frame">ARCHIVE</span>
+        </div>
+
+        {groups.map((group) => {
+          const allHidden = group.projects.every((p) => indexOf(p.id) >= limit);
+          return (
+            <section
+              class="tl-year"
+              aria-labelledby={`year-${group.year}`}
+              data-year={group.year}
+              data-overflow={allHidden ? '' : undefined}
+            >
+              <div class="tl-year__marker">
+                <h3 class="tl-year__badge frame" id={`year-${group.year}`}>
+                  <span class="visually-hidden">Year </span>
+                  {group.year}
+                </h3>
+                <span class="tl-year__label label" aria-hidden="true">
+                  // Vol. {volume(group.year)}
+                </span>
+                <span class="tl-year__count label" aria-hidden="true">
+                  {group.projects.length} {group.projects.length === 1 ? 'entry' : 'entries'}
+                </span>
+              </div>
+              <ol class="tl-entries" role="list">
+                {group.projects.map((project, i) => {
+                  const index = indexOf(project.id);
+                  return (
+                    <ProjectCard
+                      project={project}
+                      side={index % 2 === 0 ? 'left' : 'right'}
+                      row={i + 1}
+                      overflow={index >= limit}
+                    />
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+
+        {hiddenCount > 0 && (
+          <div class="tl__more" data-see-more-wrap>
+            <button class="btn btn--primary frame" type="button" data-see-more>
+              See more entries ({hiddenCount})
+            </button>
+          </div>
+        )}
+        <p class="visually-hidden" aria-live="polite" data-see-more-status />
+        <div class="tl__end" aria-hidden="true">
+          <span class="tl__end-label label">// End of archive</span>
+        </div>
+      </div>
+    )
+  }
+</Panel>

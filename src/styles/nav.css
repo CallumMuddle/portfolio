@@ -1,0 +1,323 @@
+/* Navigation bar, projects dropdown and mobile menu. */
+
+.site-header {
+  position: sticky;
+  top: var(--screen-top);
+  z-index: 20;
+  background: rgb(14 11 7 / 0.94);
+  border-bottom: 1px solid var(--line-soft);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.45);
+  view-transition-name: site-header;
+}
+
+.site-header::after {
+  /* thin illuminated line under the bar */
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--c-amber) 20%, var(--c-amber) 80%, transparent);
+  opacity: calc(0.25 + 0.5 * var(--fx));
+}
+
+.site-header__inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-height: var(--nav-h);
+}
+
+/* ── Brand ──────────────────────────────────────────────────────────────── */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  padding-block: 0.4rem;
+  margin-right: auto;
+  text-decoration: none;
+  color: var(--c-amber-hi);
+}
+
+.brand__mark {
+  width: 2rem;
+  height: 2rem;
+  flex: none;
+  color: var(--c-amber);
+  filter: drop-shadow(0 0 calc(6px * var(--fx)) rgb(255 179 71 / 0.6));
+}
+
+.brand__mark--custom {
+  display: grid;
+}
+
+.brand__mark--custom > svg {
+  width: 100%;
+  height: 100%;
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1;
+}
+
+.brand__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.7rem);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: var(--glow);
+}
+
+.brand__tag {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.18em;
+  color: var(--c-text-dim);
+  text-transform: uppercase;
+}
+
+/* ── Links ──────────────────────────────────────────────────────────────── */
+.site-nav__list {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.site-nav__list > li {
+  position: relative;
+  display: flex;
+}
+
+.nav-link,
+.nav-caret {
+  --frame-cut: 9px;
+  --frame-fill: rgb(16 13 8 / 0.6);
+  --frame-line: var(--line-soft);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  min-height: 2.6rem;
+  padding: 0.35rem 1.05rem;
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--c-amber);
+  text-shadow: var(--glow);
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease);
+}
+
+.nav-link:hover,
+.nav-caret:hover {
+  --frame-fill: rgb(255 179 71 / 0.14);
+  --frame-line: var(--line);
+  color: var(--c-amber-hi);
+}
+
+.nav-link.is-active {
+  --frame-fill: var(--c-amber);
+  --frame-line: var(--c-amber-hi);
+  color: var(--c-ink);
+  text-shadow: none;
+}
+
+.nav-link .icon {
+  width: 1.2em;
+  height: 1.2em;
+}
+
+/* Split button: "Projects" link + separate dropdown arrow. */
+.nav-split .nav-link {
+  --frame-cut: 9px;
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%, 0 9px);
+  border-right: 0;
+}
+
+.nav-caret {
+  padding-inline: 0.7rem;
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - 9px), calc(100% - 9px) 100%, 0 100%);
+  border-left: 1px dashed var(--line-soft);
+}
+
+.nav-caret .icon {
+  transition: transform var(--dur) var(--ease);
+}
+
+.nav-caret[aria-expanded='true'] {
+  --frame-fill: rgb(255 179 71 / 0.18);
+  color: var(--c-amber-hi);
+}
+
+.nav-caret[aria-expanded='true'] .icon {
+  transform: rotate(180deg);
+}
+
+.nav-display .nav-display__label {
+  /* "Display" text hidden on medium screens, icon stays */
+}
+
+/* ── Projects dropdown ──────────────────────────────────────────────────── */
+.nav-menu {
+  --frame-fill: var(--panel-bg-strong);
+  --frame-cut: 12px;
+  position: absolute;
+  top: calc(100% + 0.6rem);
+  right: 0;
+  z-index: 30;
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: min(70vh, 32rem);
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.5rem;
+  list-style: none;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.6);
+}
+
+.nav-menu[hidden] {
+  display: none;
+}
+
+.nav-menu__head {
+  padding: 0.35rem 0.6rem 0.55rem;
+  border-bottom: 1px solid var(--line-faint);
+  margin-bottom: 0.35rem;
+}
+
+.nav-menu a {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.55rem 0.6rem;
+  color: var(--c-amber);
+  text-decoration: none;
+  font-family: var(--font-ui);
+  letter-spacing: 0.06em;
+}
+
+.nav-menu a:hover,
+.nav-menu a:focus-visible {
+  background: rgb(255 179 71 / 0.12);
+  color: var(--c-amber-hi);
+}
+
+.nav-menu a[aria-current='page'] {
+  background: rgb(255 179 71 / 0.2);
+  color: var(--c-amber-hi);
+}
+
+.nav-menu__code,
+.nav-menu__year {
+  font-size: var(--step--2);
+  color: var(--c-text-dim);
+  letter-spacing: 0.12em;
+}
+
+.nav-menu__title {
+  font-size: var(--step-0);
+}
+
+.nav-menu__draft {
+  margin-left: 0.5em;
+  font-size: var(--step--2);
+  color: var(--c-ink);
+  background: var(--c-amber);
+  padding: 0 0.3em;
+}
+
+/* ── Mobile menu toggle ─────────────────────────────────────────────────── */
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 1023px) {
+  .nav-display__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 759px) {
+  .brand__tag {
+    display: none;
+  }
+
+  .nav-toggle {
+    display: inline-flex;
+  }
+
+  .site-nav {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    max-height: calc(100dvh - var(--nav-h));
+    overflow-y: auto;
+    padding: 0.75rem var(--gutter) 1.25rem;
+    background: var(--panel-bg-strong);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 24px 48px rgb(0 0 0 / 0.7);
+  }
+
+  /* With JavaScript the menu opens from the MENU button; without it, it stays visible. */
+  .js .site-nav:not(.is-open) {
+    display: none;
+  }
+
+  .site-nav__list {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .site-nav__list > li {
+    flex-wrap: wrap;
+  }
+
+  .nav-link {
+    flex: 1;
+    min-height: 3rem;
+    font-size: var(--step-0);
+  }
+
+  .nav-caret {
+    min-width: 3.25rem;
+    justify-content: center;
+  }
+
+  .nav-menu {
+    position: static;
+    width: 100%;
+    max-height: none;
+    margin-top: 0.4rem;
+    box-shadow: none;
+  }
+
+  .nav-menu a {
+    min-height: 2.9rem;
+    align-items: center;
+  }
+
+  .nav-display__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

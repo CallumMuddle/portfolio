@@ -1,0 +1,9 @@
+---
+/** A cross-head screw. `turn` rotates the slot so screws don't all look identical. */
+interface Props {
+  turn?: number;
+}
+const { turn = 0 } = Astro.props;
+---
+
+<span class="bezel-screw" style={`--turn: ${turn}deg`}></span>

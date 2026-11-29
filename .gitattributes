@@ -1,0 +1,20 @@
+# Text files: let Git normalise line endings.
+* text=auto
+
+# Never touch these: changing line endings inside them would corrupt them.
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.webp  binary
+*.avif  binary
+*.gif   binary
+*.woff2 binary
+*.mp3   binary
+*.ogg   binary
+*.wav   binary
+*.mp4   binary
+*.webm  binary
+*.zip   binary
+*.wasm  binary
+*.pck   binary

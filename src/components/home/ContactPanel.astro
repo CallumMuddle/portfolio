@@ -1,0 +1,102 @@
+---
+/**
+ * Contact directory. Channels come from src/content/contact/index.md;
+ * any left empty are not shown.
+ */
+import { getEntry, render } from 'astro:content';
+import Panel from '../ui/Panel.astro';
+import Icon from '../ui/Icon.astro';
+
+const contact = await getEntry('contact', 'contact');
+if (!contact) throw new Error('Missing src/content/contact/index.md');
+const { Content } = await render(contact);
+const d = contact.data;
+
+type IconName = 'mail' | 'gitlab' | 'github' | 'linkedin' | 'itch' | 'link';
+interface Channel {
+  name: string;
+  icon: IconName;
+  href: string;
+  value: string;
+}
+
+const pretty = (href: string) => href.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+
+const channels: Channel[] = [
+  d.email && { name: 'Email', icon: 'mail', href: `mailto:${d.email}`, value: d.email },
+  d.gitlab && { name: 'GitLab', icon: 'gitlab', href: d.gitlab, value: pretty(d.gitlab) },
+  d.github && { name: 'GitHub', icon: 'github', href: d.github, value: pretty(d.github) },
+  d.linkedin && { name: 'LinkedIn', icon: 'linkedin', href: d.linkedin, value: pretty(d.linkedin) },
+  d.itch && { name: 'itch.io', icon: 'itch', href: d.itch, value: pretty(d.itch) },
+  ...d.other.map((o) => ({ name: o.label, icon: 'link' as const, href: o.url, value: pretty(o.url) })),
+].filter(Boolean) as Channel[];
+---
+
+<Panel id="contact" tag="Contact" icon="mail" labelledby="contact-heading" meta={`${channels.length} channels`}>
+  <div class="contact__grid">
+    <div class="contact__art frame" aria-hidden="true">
+      <svg viewBox="0 0 400 250" fill="none" stroke="currentColor" style="color: var(--c-amber)">
+        <defs>
+          <radialGradient id="contact-glow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffb347" stop-opacity="0.35"></stop>
+            <stop offset="1" stop-color="#ffb347" stop-opacity="0"></stop>
+          </radialGradient>
+        </defs>
+        <circle cx="290" cy="70" r="70" fill="url(#contact-glow)" stroke="none"></circle>
+        <g stroke-opacity="0.12">
+          {Array.from({ length: 9 }, (_, i) => <line x1={i * 50} y1="0" x2={i * 50} y2="250" />)}
+          {Array.from({ length: 6 }, (_, i) => <line x1="0" y1={i * 50} x2="400" y2={i * 50} />)}
+        </g>
+        <path d="M0 215 L80 200 L140 210 L210 195 L280 205 L400 190" stroke-opacity="0.6"></path>
+        <g stroke-width="2">
+          <path d="M150 205 L170 140 L190 205 M158 180 h24 M163 160 h14"></path>
+          <ellipse cx="170" cy="112" rx="46" ry="20" transform="rotate(-28 170 112)"></ellipse>
+          <path d="M170 112 L206 86"></path>
+          <circle cx="208" cy="85" r="3" fill="currentColor"></circle>
+        </g>
+        <g stroke-opacity="0.8">
+          <path d="M222 74 a22 22 0 0 1 10 22"></path>
+          <path d="M228 60 a38 38 0 0 1 18 38"></path>
+          <path d="M235 46 a54 54 0 0 1 26 54" stroke-opacity="0.5"></path>
+        </g>
+        <g fill="currentColor" stroke="none" fill-opacity="0.7">
+          <circle cx="40" cy="40" r="1.5"></circle><circle cx="96" cy="70" r="1"></circle><circle cx="350" cy="140" r="1.5"></circle>
+          <circle cx="60" cy="120" r="1"></circle><circle cx="370" cy="30" r="1"></circle>
+        </g>
+        <text x="16" y="238" fill="currentColor" stroke="none" font-family="Share Tech Mono, monospace" font-size="11" letter-spacing="2" fill-opacity="0.8">UPLINK // STANDBY</text>
+      </svg>
+    </div>
+
+    <div>
+      <h2 class="contact__heading" id="contact-heading">{d.heading ?? 'Get in touch'}</h2>
+      <div class="contact__blurb"><Content /></div>
+      {
+        d.email && (
+          <div class="contact__actions">
+            <a class="btn btn--primary frame" href={`mailto:${d.email}`}>
+              <Icon name="mail" />
+              Email me
+              <Icon name="arrowRight" />
+            </a>
+          </div>
+        )
+      }
+      {
+        channels.length > 0 && (
+          <ul class="directory" aria-label="Contact channels">
+            {channels.map((channel, i) => (
+              <li>
+                <a class="frame" href={channel.href} rel={channel.href.startsWith('http') ? 'me noopener' : undefined}>
+                  <span class="directory__ch" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                  <Icon name={channel.icon} />
+                  <span class="directory__name">{channel.name}</span>
+                  <span class="directory__value">{channel.value}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        )
+      }
+    </div>
+  </div>
+</Panel>

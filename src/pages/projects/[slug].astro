@@ -1,0 +1,173 @@
+---
+/**
+ * One page per project, generated automatically from src/content/projects.
+ * Styled as an archive file being accessed.
+ */
+import { render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Panel from '../../components/ui/Panel.astro';
+import Icon from '../../components/ui/Icon.astro';
+import { getProjects, statusKind, type Project } from '../../lib/projects';
+import { homeSection } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, index) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      // Projects are newest first: "newer" is the previous item, "older" the next.
+      newer: projects[index - 1],
+      older: projects[index + 1],
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  newer?: Project;
+  older?: Project;
+}
+
+const { project: p, newer, older } = Astro.props;
+const d = p.data;
+const { Content } = await render(p.entry);
+---
+
+<BaseLayout
+  title={d.title}
+  description={d.description}
+  page="project"
+  currentProject={p.id}
+  accent={d.accent}
+  background={{
+    image: d.background ?? d.cover,
+    position: d.backgroundPosition,
+    overlay: d.backgroundOverlay ?? (d.background ? undefined : 0.86),
+    tint: d.backgroundTint,
+  }}
+>
+  <div class="file container">
+    <a class="file__back btn frame" href={homeSection(`entry-${p.id}`)}>
+      <Icon name="arrowLeft" />
+      Return to timeline
+    </a>
+
+    <Panel as="header" class="file__header" tag="Archive file" icon="file" meta={p.entryLabel} labelledby="file-title">
+      <p class="file__path" aria-hidden="true">
+        /archive/<b>{p.year}</b>/<b>{p.id}</b> · access granted<span class="cursor"></span>
+      </p>
+      <h1 class="file__title" id="file-title">{d.title}</h1>
+      <p class="file__lead">{d.description}</p>
+      {d.draft && <p class="label label--bright">Draft: only visible while running npm run dev.</p>}
+    </Panel>
+
+    {
+      d.cover && (
+        <figure class="file__cover frame">
+          <Image
+            src={d.cover}
+            alt={d.coverAlt ?? `Cover image for ${d.title}`}
+            widths={[640, 960, 1280, 1600]}
+            sizes="(min-width: 1240px) 1180px, 94vw"
+            loading="eager"
+            fetchpriority="high"
+            style={`object-position: ${d.coverPosition}`}
+          />
+        </figure>
+      )
+    }
+
+    <div class="file__layout">
+      <Panel as="aside" class="file__meta" tag="File data" labelledby="file-data-title">
+        <h2 class="visually-hidden" id="file-data-title">Project details</h2>
+        <dl class="meta-list">
+          <div>
+            <dt class="label">Entry</dt>
+            <dd>{p.entryLabel}</dd>
+          </div>
+          <div>
+            <dt class="label">Date</dt>
+            <dd><time datetime={p.isoDate}>{p.dateLabel}</time></dd>
+          </div>
+          <div>
+            <dt class="label">Category</dt>
+            <dd>{d.category}</dd>
+          </div>
+          {
+            d.status && (
+              <div>
+                <dt class="label">Status</dt>
+                <dd>
+                  <span class="led" data-kind={statusKind(d.status)} aria-hidden="true" />
+                  {d.status}
+                </dd>
+              </div>
+            )
+          }
+        </dl>
+        {
+          d.skills.length > 0 && (
+            <div>
+              <h3 class="label">Software &amp; skills</h3>
+              <ul class="chips" style="margin-top:.4rem">
+                {d.skills.map((skill) => <li class="chip">{skill}</li>)}
+              </ul>
+            </div>
+          )
+        }
+        {
+          d.links.length > 0 && (
+            <div>
+              <h3 class="label">Links</h3>
+              <ul class="file__links" style="margin-top:.4rem">
+                {d.links.map((link) => (
+                  <li>
+                    <a href={link.url} rel="noopener">
+                      <Icon name="external" />
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )
+        }
+      </Panel>
+
+      <article class="file__body panel frame" aria-labelledby="file-title">
+        <div class="prose">
+          <Content />
+        </div>
+      </article>
+    </div>
+
+    <nav class="file__pager" aria-label="More entries">
+      {
+        newer ? (
+          <a class="frame pager-prev" href={newer.url}>
+            <span class="label">← Newer · {newer.entryLabel}</span>
+            <span class="pager-title">{newer.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+      <a class="btn frame pager-mid" href={homeSection(`entry-${p.id}`)}>
+        <Icon name="folder" />
+        Timeline
+      </a>
+      {
+        older ? (
+          <a class="frame pager-next" href={older.url}>
+            <span class="label">Older · {older.entryLabel} →</span>
+            <span class="pager-title">{older.data.title}</span>
+          </a>
+        ) : (
+          <span />
+        )
+      }
+    </nav>
+  </div>
+</BaseLayout>

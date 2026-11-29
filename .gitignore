@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Review screenshots taken during development
+docs/review/
+
+# Logs
+npm-debug.log*
+
+# Environment files
+.env
+.env.*
+
+# OS / editor clutter
+.DS_Store
+Thumbs.db
+
+# Obsidian: keep the shared vault settings, ignore personal workspace state
+src/content/.obsidian/workspace*.json
+src/content/.obsidian/cache
+src/content/.obsidian/plugins/
+src/content/.trash/

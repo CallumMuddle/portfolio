@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import AboutPanel from '../components/home/AboutPanel.astro';
+import Timeline from '../components/home/Timeline.astro';
+import ContactPanel from '../components/home/ContactPanel.astro';
+---
+
+<BaseLayout page="home">
+  <div class="home container">
+    <AboutPanel />
+    <Timeline />
+    <ContactPanel />
+  </div>
+</BaseLayout>

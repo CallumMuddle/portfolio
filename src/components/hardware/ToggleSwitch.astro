@@ -1,0 +1,36 @@
+---
+/**
+ * Bat-handle toggle switch (lever up = on). A real button with
+ * role="switch", so it works with Space/Enter and screen readers.
+ */
+import IndicatorLight from './IndicatorLight.astro';
+
+interface Props {
+  control: 'mode' | 'audio';
+  /** Short label engraved above the switch. */
+  label: string;
+  /** Accessible name (should contain the engraved label). */
+  name: string;
+  checked: boolean;
+  indicator?: 'crt' | 'audio';
+}
+
+const { control, label, name, checked, indicator } = Astro.props;
+---
+
+<div class="hw hw-switch" data-hw-switch data-control={control}>
+  <span class="hw-label" aria-hidden="true">
+    {indicator && <IndicatorLight kind={indicator} />}
+    {label}
+  </span>
+  <button
+    class="hw-switch__body"
+    type="button"
+    role="switch"
+    aria-checked={checked ? 'true' : 'false'}
+    aria-label={name}
+    data-hw-handle
+  >
+    <span class="hw-switch__lever" aria-hidden="true"></span>
+  </button>
+</div>

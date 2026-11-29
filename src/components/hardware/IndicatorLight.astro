@@ -1,0 +1,15 @@
+---
+/**
+ * Small indicator LED. Decorative (the setting it reflects is already
+ * announced by its control). Its state comes straight from the page:
+ * - crt:   brightness follows the CRT intensity
+ * - audio: lit while interface sounds are on
+ * - power: always lit
+ */
+interface Props {
+  kind: 'crt' | 'audio' | 'power';
+}
+const { kind } = Astro.props;
+---
+
+<span class="hw-led" data-indicator={kind} aria-hidden="true"></span>

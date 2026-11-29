@@ -1,0 +1,78 @@
+---
+/**
+ * Terminal panel: chamfered frame with a tab header.
+ *   <Panel tag="About" title="About me" meta="4 entries" id="about">…</Panel>
+ */
+import Icon from './Icon.astro';
+
+interface Props {
+  /** Small amber tab text, shown as "// TAG". */
+  tag: string;
+  /** Optional icon in the tab. */
+  icon?: Parameters<typeof Icon>[0]['name'];
+  /** Heading text (rendered as an h2 unless headingLevel says otherwise). */
+  title?: string;
+  /** Small text after the title, e.g. "// ARCHIVE". */
+  subtitle?: string;
+  /** Right-aligned label, e.g. "4 ENTRIES". */
+  meta?: string;
+  id?: string;
+  class?: string;
+  as?: 'section' | 'div' | 'aside' | 'article' | 'header';
+  headingLevel?: 1 | 2 | 3;
+  marks?: boolean;
+  /** Id of a heading inside the panel that names it (when there is no title). */
+  labelledby?: string;
+}
+
+const {
+  tag,
+  icon,
+  title,
+  subtitle,
+  meta,
+  id,
+  class: className,
+  as: Tag = 'section',
+  headingLevel = 2,
+  marks = false,
+  labelledby,
+} = Astro.props;
+
+const headingId = id ? `${id}-heading` : undefined;
+const Heading = `h${headingLevel}` as 'h1' | 'h2' | 'h3';
+---
+
+<Tag
+  id={id}
+  class:list={['panel', 'frame', className, { panel__marks: marks }]}
+  aria-labelledby={title ? headingId : labelledby}
+>
+  <div class="panel__head">
+    <span class="panel__tag">
+      {icon && <Icon name={icon} />}
+      <span aria-hidden="true">//</span>
+      {tag}
+    </span>
+    {
+      title && (
+        <Heading class="panel__title" id={headingId}>
+          {title}
+          {subtitle && <small>{subtitle}</small>}
+        </Heading>
+      )
+    }
+    {
+      (meta || Astro.slots.has('meta')) && (
+        <span class="panel__meta">
+          {meta}
+          <slot name="meta" />
+        </span>
+      )
+    }
+    <span class="stripes" aria-hidden="true" style={meta ? undefined : 'margin-left:auto'}></span>
+  </div>
+  <div class="panel__body">
+    <slot />
+  </div>
+</Tag>

@@ -1,0 +1,121 @@
+---
+/**
+ * Navigation bar. The Projects dropdown fills itself from the projects
+ * collection, so it never needs editing.
+ */
+import Icon from '../ui/Icon.astro';
+import { siteConfig } from '../../config/site.config';
+import { homeSection } from '../../lib/url';
+import type { Project } from '../../lib/projects';
+
+interface Props {
+  projects: Project[];
+  /** Id of the project being viewed (project pages only). */
+  currentProject?: string;
+}
+
+const { projects, currentProject } = Astro.props;
+
+// Your own logo: put a single-colour SVG at src/assets/icons/logo.svg and it
+// replaces the built-in terminal mark (it takes the amber colour if it uses
+// fill="currentColor" or stroke="currentColor").
+const logos = import.meta.glob<string>('/src/assets/icons/logo.svg', { query: '?raw', import: 'default', eager: true });
+const customLogo = Object.values(logos)[0]
+  ?.replace(/<\?xml[^>]*>\s*/, '')
+  .replace(/<!DOCTYPE[^>]*>\s*/i, '')
+  .replace('<svg', '<svg aria-hidden="true" focusable="false"');
+---
+
+<header class="site-header" data-site-header>
+  <div class="site-header__inner container">
+    <a class="brand" href={homeSection('top')} aria-label={`${siteConfig.name}, home`}>
+      {
+        customLogo ? (
+          <span class="brand__mark brand__mark--custom" set:html={customLogo} />
+        ) : (
+          <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+            <path d="M6 2h24v22l-6 6H2V6z" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="m8 11 5 4-5 4" fill="none" stroke="currentColor" stroke-width="2.4" />
+            <path d="M15 21h8" stroke="currentColor" stroke-width="2.4" />
+          </svg>
+        )
+      }
+      <span class="brand__text">
+        <span class="brand__name">{siteConfig.name}</span>
+        <span class="brand__tag">// {siteConfig.callsign}</span>
+      </span>
+    </a>
+
+    <button
+      class="nav-toggle btn frame"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-nav-toggle
+    >
+      <Icon name="menu" />
+      <span data-nav-toggle-label>Menu</span>
+    </button>
+
+    <nav class="site-nav" id="site-nav" aria-label="Main" data-site-nav>
+      <ul class="site-nav__list">
+        <li>
+          <a class="nav-link frame" href={homeSection('top')} data-nav-section="top">
+            <Icon name="home" />
+            Home
+          </a>
+        </li>
+        <li class="nav-split" data-dropdown>
+          <a
+            class:list={['nav-link', 'frame', { 'is-active': !!currentProject }]}
+            href={homeSection('timeline')}
+            data-nav-section="timeline"
+          >
+            <Icon name="projects" />
+            Projects
+          </a>
+          <button
+            class="nav-caret frame"
+            type="button"
+            aria-expanded="false"
+            aria-controls="projects-menu"
+            data-dropdown-toggle
+          >
+            <Icon name="chevronDown" />
+            <span class="visually-hidden">Show all projects</span>
+          </button>
+          <ul class="nav-menu frame" id="projects-menu" hidden data-dropdown-menu>
+            <li class="nav-menu__head label" aria-hidden="true">Archive index · {projects.length} entries</li>
+            {
+              projects.map((project) => (
+                <li>
+                  <a href={project.url} aria-current={project.id === currentProject ? 'page' : undefined}>
+                    <span class="nav-menu__code" aria-hidden="true">{project.entryCode}</span>
+                    <span class="nav-menu__title">
+                      {project.data.title}
+                      {project.data.draft && <span class="nav-menu__draft">Draft</span>}
+                    </span>
+                    <span class="nav-menu__year">{project.year}</span>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </li>
+        <li>
+          <a class="nav-link frame" href={homeSection('contact')} data-nav-section="contact">
+            <Icon name="mail" />
+            Contact
+          </a>
+        </li>
+        <li>
+          <button class="nav-link nav-display frame" type="button" aria-haspopup="dialog" data-open-settings>
+            <Icon name="display" />
+            <span class="nav-display__label">Display</span>
+            <span class="visually-hidden"> settings</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

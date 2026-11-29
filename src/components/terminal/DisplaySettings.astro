@@ -1,0 +1,76 @@
+---
+/**
+ * Display settings dialog. Always reachable from the nav bar's Display button,
+ * on every screen size. The hardware knobs and switches on the terminal casing
+ * (desktop) control the same settings.
+ */
+import Icon from '../ui/Icon.astro';
+import { siteConfig } from '../../config/site.config';
+
+const [minB, maxB] = siteConfig.display.brightnessRange;
+---
+
+<dialog class="settings frame" id="display-settings" aria-labelledby="display-settings-title" data-settings-dialog>
+  <div class="panel__head">
+    <span class="panel__tag"><span aria-hidden="true">//</span> System</span>
+    <h2 class="panel__title" id="display-settings-title">Display settings</h2>
+    <button class="settings__close btn frame" type="button" data-settings-close>
+      <Icon name="close" />
+      <span class="visually-hidden">Close display settings</span>
+    </button>
+  </div>
+
+  <form class="settings__form" method="dialog" data-settings-form>
+    <fieldset class="control">
+      <legend class="visually-hidden">Display mode</legend>
+      <div class="control__row">
+        <span class="label label--bright" aria-hidden="true">Display mode</span>
+      </div>
+      <div class="segmented">
+        <label><input type="radio" name="mode" value="terminal" /> Terminal</label>
+        <label><input type="radio" name="mode" value="clean" /> Clean</label>
+      </div>
+      <p class="control__hint">Clean mode removes the casing and CRT effects.</p>
+    </fieldset>
+
+    <div class="control">
+      <div class="control__row">
+        <label class="label label--bright" for="setting-brightness">Brightness</label>
+        <output class="control__value" for="setting-brightness" data-output="brightness"></output>
+      </div>
+      <input
+        id="setting-brightness"
+        name="brightness"
+        type="range"
+        min={Math.round(minB * 100)}
+        max={Math.round(maxB * 100)}
+        step="1"
+      />
+    </div>
+
+    <div class="control">
+      <div class="control__row">
+        <label class="label label--bright" for="setting-crt">CRT intensity</label>
+        <output class="control__value" for="setting-crt" data-output="crt"></output>
+      </div>
+      <input id="setting-crt" name="crt" type="range" min="0" max="100" step="1" />
+      <p class="control__hint">Scanlines, glow, grain and vignette. 0 switches them off.</p>
+    </div>
+
+    <label class="switch">
+      <span>
+        <span class="label label--bright">Interface sounds</span>
+        <span class="control__hint" style="display:block">Off by default.</span>
+      </span>
+      <span style="display:flex;align-items:center;gap:.75rem">
+        <span class="switch__state" data-output="audio" aria-hidden="true">OFF</span>
+        <input type="checkbox" role="switch" name="audio" />
+      </span>
+    </label>
+
+    <div class="settings__footer">
+      <button class="btn frame" type="button" data-settings-reset>Reset to defaults</button>
+      <button class="btn btn--primary frame" type="submit">Done</button>
+    </div>
+  </form>
+</dialog>

@@ -1,0 +1,39 @@
+---
+/**
+ * Detented selector dial.
+ * - Homepage: one click-stop per project. Turning it scrolls to that entry,
+ *   which highlights the card and swaps the background. Scrolling the page
+ *   turns the dial to match.
+ * - Project pages: one click-stop per section of the article.
+ * Its positions are built in the browser from what's on the page
+ * (src/scripts/hardware.ts), so it never needs editing.
+ */
+interface Props {
+  page: 'home' | 'project' | 'error';
+}
+
+const { page } = Astro.props;
+const label = page === 'project' ? 'SECTION' : 'ENTRY';
+const name = page === 'project' ? 'Section selector' : 'Entry selector';
+---
+
+<div class="hw hw-dial" data-hw-dial data-mode={page}>
+  <div
+    class="hw-dial__body"
+    role="slider"
+    tabindex={page === 'error' ? -1 : 0}
+    aria-label={name}
+    aria-valuemin="1"
+    aria-valuemax="1"
+    aria-valuenow="1"
+    aria-disabled={page === 'error' ? 'true' : undefined}
+    title={`${name}: drag, or use the arrow keys`}
+    data-hw-handle
+    style="--turn: 0deg"
+  >
+    <span class="hw-dial__marks" data-hw-marks></span>
+    <span class="hw-dial__cap"><span class="hw-dial__pointer"></span></span>
+  </div>
+  <span class="hw-readout" aria-hidden="true" data-hw-readout>---</span>
+  <span class="hw-label" aria-hidden="true">{label}</span>
+</div>

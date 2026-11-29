@@ -1,0 +1,49 @@
+---
+/**
+ * Rotary knob for a display setting (brightness or CRT intensity).
+ * Drag up/right to turn it up, or focus it and use the arrow keys,
+ * Page Up/Down, Home and End. It's an ARIA slider, so screen readers
+ * announce it like any other slider. Wired up by src/scripts/hardware.ts.
+ */
+import IndicatorLight from './IndicatorLight.astro';
+
+interface Props {
+  /** Which setting it controls. */
+  control: 'brightness' | 'crt';
+  /** Short label engraved under the knob. */
+  label: string;
+  /** Accessible name (should start with the engraved label). */
+  name: string;
+  /** Range in percent. */
+  min: number;
+  max: number;
+  value: number;
+  /** Optional LED beside the label. */
+  indicator?: 'crt' | 'audio';
+}
+
+const { control, label, name, min, max, value, indicator } = Astro.props;
+const turn = -135 + ((value - min) / (max - min)) * 270;
+---
+
+<div class="hw hw-knob" data-hw-knob data-control={control}>
+  <div
+    class="hw-knob__body"
+    role="slider"
+    tabindex="0"
+    aria-label={name}
+    aria-valuemin={min}
+    aria-valuemax={max}
+    aria-valuenow={value}
+    aria-valuetext={`${value} percent`}
+    title={`${name}: drag, or use the arrow keys`}
+    data-hw-handle
+    style={`--turn: ${turn}deg`}
+  >
+    <span class="hw-knob__cap"><span class="hw-knob__pointer"></span></span>
+  </div>
+  <span class="hw-label" aria-hidden="true">
+    {indicator && <IndicatorLight kind={indicator} />}
+    {label}
+  </span>
+</div>

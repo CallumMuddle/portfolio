@@ -1,0 +1,17 @@
+---
+/** An indicator lamp in a recessed housing, with an optional engraved label. */
+interface Props {
+  shape?: 'tall' | 'wide';
+  label?: string;
+  on?: boolean;
+  class?: string;
+}
+const { shape = 'tall', label, on = true, class: className } = Astro.props;
+---
+
+<span class:list={['bezel-lamp', `bezel-lamp--${shape}`, className]} aria-hidden="true">
+  <span class="bezel-lamp__housing">
+    <span class:list={['bezel-lamp__light', { 'is-on': on }]}></span>
+  </span>
+  {label && <span class="bezel-engrave">{label}</span>}
+</span>

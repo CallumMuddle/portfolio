@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   THEME: the one file to edit for colours, fonts, sizes and effect strength.
+   Every other stylesheet reads these variables.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── Fonts (self-hosted, SIL Open Font Licence, see public/licences/fonts) ── */
+@font-face {
+  font-family: 'VT323';
+  src: url('../assets/fonts/vt323-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Share Tech Mono';
+  src: url('../assets/fonts/share-tech-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-600-normal.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('../assets/fonts/ibm-plex-mono-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* ── Colours ─────────────────────────────────────────────────────────── */
+  --c-bg: #100d08;            /* main background */
+  --c-bg-2: #21180e;          /* secondary background */
+  --c-amber: #ffb347;         /* primary interface colour */
+  --c-amber-hi: #ffd080;      /* bright highlights */
+  --c-amber-muted: #99703c;   /* borders and decoration ONLY (fails AA as small text) */
+  --c-text: #ffc978;          /* body text */
+  --c-text-dim: #b58648;      /* small secondary text (passes AA on both backgrounds) */
+  --c-metal: #302b25;         /* industrial metal */
+  --c-ink: #120e08;           /* dark text on amber fills */
+
+  /* Derived, used by panels and lines. */
+  --panel-bg: rgb(16 13 8 / 0.9);
+  --panel-bg-strong: rgb(16 13 8 / 0.95);
+  --panel-bg-2: rgb(33 24 14 / 0.9);
+  --line: rgb(255 179 71 / 0.6);
+  --line-soft: rgb(255 179 71 / 0.28);
+  --line-faint: rgb(255 179 71 / 0.12);
+
+  /* ── Fonts ───────────────────────────────────────────────────────────── */
+  --font-display: 'VT323', 'Share Tech Mono', ui-monospace, monospace;      /* big headings */
+  --font-ui: 'Share Tech Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace; /* nav, labels, dates */
+  --font-body: 'IBM Plex Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace; /* paragraphs */
+
+  /* Fluid type scale (min … max). */
+  --step--2: clamp(0.72rem, 0.7rem + 0.1vw, 0.78rem);
+  --step--1: clamp(0.8rem, 0.78rem + 0.12vw, 0.875rem);
+  --step-0: clamp(0.94rem, 0.9rem + 0.18vw, 1.04rem);
+  --step-1: clamp(1.1rem, 1.02rem + 0.35vw, 1.3rem);
+  --step-2: clamp(1.4rem, 1.25rem + 0.7vw, 1.85rem);
+  --step-3: clamp(1.9rem, 1.6rem + 1.4vw, 2.8rem);
+  --step-4: clamp(2.5rem, 2rem + 2.6vw, 4.2rem);
+
+  /* ── Layout ──────────────────────────────────────────────────────────── */
+  --content-max: 1240px;      /* widest the content column gets */
+  --gutter: clamp(0.9rem, 0.5rem + 2vw, 2rem);
+  --nav-h: 3.75rem;
+  --cut: 12px;                /* size of chamfered panel corners */
+  --radius: 2px;
+
+  /* ── Terminal casing (bezel) ─────────────────────────────────────────── */
+  /* Full casing from 1024×640 up, a thin frame on tablets, none on phones
+     or in Clean mode. Details live in src/styles/bezel.css. */
+  --bezel-max: 64px;          /* thickest the casing gets on large screens */
+  --bezel-share: 5;           /* % of each screen edge used by the casing */
+  --bezel-controls-scale: 1.2; /* the right-hand rail (controls) can be this much thicker */
+  --bezel-thin: 10px;         /* tablet frame thickness */
+  --screen-radius: 10px;      /* rounded corners of the recessed screen */
+  --metal-light: #3d362d;     /* casing metal, lit side */
+  --metal-dark: #221e19;      /* casing metal, shaded side */
+  --metal-engrave: #b09a76;   /* text engraved on casing plates */
+
+  /* ── CRT effects ─────────────────────────────────────────────────────── */
+  /* Strength is set by visitors (0–1) via the CRT control. This caps it. */
+  --crt-max: 1;
+  --scanline-strength: 0.5;
+  --grain-strength: 0.35;
+  --vignette-strength: 0.55;
+  --glow-strength: 0.55;
+
+  /* ── Motion ──────────────────────────────────────────────────────────── */
+  --speed: 1;                 /* 2 = everything twice as slow, 0.5 = twice as fast */
+  --dur-fast: calc(140ms * var(--speed));
+  --dur: calc(260ms * var(--speed));
+  --dur-slow: calc(650ms * var(--speed));
+  --dur-bg: calc(900ms * var(--speed));
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}

@@ -1,0 +1,833 @@
+/* Homepage sections: About, Project timeline, Contact. */
+
+.home {
+  display: grid;
+  gap: clamp(1.5rem, 1rem + 2.5vw, 3rem);
+  padding-block: clamp(1.25rem, 1rem + 2vw, 2.75rem) clamp(2rem, 1.5rem + 3vw, 4rem);
+}
+
+/* ═════════════════════════ ABOUT ═════════════════════════════════════════ */
+.about__grid {
+  display: grid;
+  gap: clamp(1.25rem, 1rem + 2vw, 2.5rem);
+  align-items: start;
+}
+
+@media (min-width: 760px) {
+  .about__grid {
+    grid-template-columns: minmax(14rem, 0.8fr) 1.4fr;
+  }
+}
+
+.about__media {
+  --frame-cut: 16px;
+  --frame-fill: var(--c-bg-2);
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+}
+
+.about__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.about__media figcaption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0.7rem;
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.85), transparent);
+}
+
+.about__kicker {
+  margin-bottom: 0.4rem;
+}
+
+.about__name {
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  letter-spacing: 0.05em;
+  line-height: 0.95;
+  text-transform: uppercase;
+  text-shadow: var(--glow-strong);
+}
+
+.about__role {
+  margin-top: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: var(--step-1);
+  letter-spacing: 0.08em;
+  color: var(--c-amber);
+}
+
+.readout {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.25rem 1.25rem;
+  margin-block: 1.25rem;
+  padding: 0.85rem 1rem;
+  border-left: 2px solid var(--c-amber);
+  background: rgb(255 179 71 / 0.05);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.readout dt {
+  color: var(--c-text-dim);
+}
+
+.readout dd {
+  color: var(--c-amber);
+}
+
+.about__intro {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 68ch;
+}
+
+.about__lists {
+  display: grid;
+  gap: 1rem 2rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 1000px) {
+  .about__lists {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.about__lists h3 {
+  margin-bottom: 0.5rem;
+}
+
+.about__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+/* ═════════════════════════ TIMELINE ══════════════════════════════════════ */
+.timeline {
+  container-type: inline-size;
+}
+
+/* The timeline panel is more see-through than other panels so the active
+   project's background shows between the cards. Cards stay nearly opaque, and
+   text sitting directly on the panel uses full amber to keep its contrast. */
+.timeline.panel {
+  --frame-fill: rgb(16 13 8 / 0.6);
+}
+
+.timeline .panel__meta,
+.tl-year__label,
+.tl-year__count {
+  color: var(--c-amber);
+}
+
+.timeline .panel__body {
+  padding-inline: clamp(0.75rem, 0.4rem + 2vw, 2rem);
+}
+
+.tl {
+  --spine-x: 2.3rem;          /* spine position in single-sided layout */
+  --spine-w: 2px;
+  --node: 0.8rem;
+  --tl-gap: 1.6rem;           /* card ↔ spine distance (single-sided) */
+  position: relative;
+  padding-block: 0.25rem 0.5rem;
+}
+
+/* The spine: a dim base line plus a lit line that grows down to the middle of
+   the screen as you scroll (--tl-progress is set by src/scripts/timeline.ts;
+   without JavaScript the whole spine shows as lit). */
+.tl__spine {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: var(--spine-x);
+  width: var(--spine-w);
+  transform: translateX(-50%);
+  background: var(--line-faint);
+  pointer-events: none;
+}
+
+.tl__spine-fill {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, var(--c-amber-muted), var(--c-amber) 12%);
+  box-shadow: 0 0 calc(4px + 8px * var(--fx)) rgb(255 179 71 / 0.8);
+  transform-origin: top;
+  transform: scaleY(var(--tl-progress, 1));
+  transition: transform 120ms linear;
+}
+
+/* Glowing head at the tip of the lit line. */
+.tl.is-tracking .tl__spine::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: calc(var(--tl-progress, 0) * 100%);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--c-amber-hi);
+  box-shadow:
+    0 0 4px var(--c-amber-hi),
+    0 0 calc(6px + 12px * var(--fx)) var(--c-amber);
+  transform: translate(-50%, -50%);
+  transition: top 120ms linear;
+}
+
+.tl__cap {
+  position: relative;
+  display: flex;
+  justify-content: flex-start;
+  margin-bottom: 1.25rem;
+}
+
+.tl__cap-label {
+  --frame-cut: 7px;
+  --frame-fill: var(--panel-bg-strong);
+  position: relative;
+  z-index: 1;
+  padding: 0.2rem 0.8rem;
+  margin-left: calc(var(--spine-x) - 1rem);
+  font-family: var(--font-ui);
+  font-size: var(--step--1);
+  letter-spacing: 0.2em;
+  color: var(--c-amber-hi);
+}
+
+/* ── Year group ─────────────────────────────────────────────────────────── */
+.tl-year + .tl-year {
+  margin-top: 1.75rem;
+}
+
+.tl-year__marker {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 2.4rem;
+  margin-bottom: 1.25rem;
+  padding-left: calc(var(--spine-x) + 1.4rem);
+}
+
+.tl-year__badge {
+  --frame-cut: 8px;
+  --frame-fill: var(--c-bg);
+  --frame-line: var(--c-amber);
+  position: absolute;
+  left: var(--spine-x);
+  transform: translateX(-50%);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  min-width: 4.2rem;
+  padding: 0.15rem 0.6rem;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  line-height: 1.1;
+  letter-spacing: 0.08em;
+  color: var(--c-amber-hi);
+  text-shadow: var(--glow);
+  box-shadow: 0 0 0 4px var(--c-bg);
+  transition:
+    color var(--dur) var(--ease),
+    text-shadow var(--dur) var(--ease);
+}
+
+/* Year badges stay dim until the lit spine reaches them. */
+.tl.is-tracking .tl-year:not(.is-lit) .tl-year__badge {
+  --frame-line: var(--c-amber-muted);
+  color: var(--c-amber-muted);
+  text-shadow: none;
+}
+
+.tl-year__label {
+  margin-left: 1.25rem;
+}
+
+.tl-year__count {
+  margin-left: auto;
+}
+
+/* ── Entries ────────────────────────────────────────────────────────────── */
+.tl-entries {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tl-entry {
+  --accent: var(--c-amber); /* overridden per project by its `accent` property */
+  position: relative;
+  padding-left: calc(var(--spine-x) + var(--tl-gap));
+}
+
+/* connector + node from the spine to the card */
+.tl-entry::before {
+  content: '';
+  position: absolute;
+  top: 2.1rem;
+  left: var(--spine-x);
+  width: var(--tl-gap);
+  height: 1px;
+  background: var(--line);
+  transition:
+    background-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    opacity var(--dur-slow) var(--ease);
+}
+
+.tl-entry::after {
+  content: '';
+  position: absolute;
+  top: calc(2.1rem - var(--node) / 2 + 0.5px);
+  left: calc(var(--spine-x) - var(--node) / 2);
+  width: var(--node);
+  height: var(--node);
+  background: var(--c-bg);
+  border: 2px solid var(--c-amber);
+  transform: rotate(45deg);
+  box-shadow: 0 0 calc(6px * var(--fx)) rgb(255 179 71 / 0.7);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    transform var(--dur) var(--ease);
+}
+
+/* Nodes stay dim until the lit spine reaches them. */
+.tl.is-tracking .tl-entry:not(.is-lit, .is-active, :hover)::before {
+  background: var(--line-soft);
+}
+
+.tl.is-tracking .tl-entry:not(.is-lit, .is-active)::after {
+  border-color: var(--c-amber-muted);
+  box-shadow: none;
+}
+
+/* Hovered or active entry: bright connector, filled node. */
+.tl-entry:hover::before,
+.tl-entry.is-active::before {
+  background: var(--c-amber);
+  box-shadow: 0 0 calc(2px + 6px * var(--fx)) rgb(255 179 71 / 0.8);
+}
+
+.tl-entry.is-active::after {
+  background: var(--accent);
+  border-color: var(--c-amber-hi);
+  box-shadow: 0 0 calc(4px + 10px * var(--fx)) var(--accent);
+  transform: rotate(45deg) scale(1.25);
+}
+
+/* Two-sided, alternating layout when the timeline is wide enough. */
+@container (min-width: 760px) {
+  .tl {
+    --spine-x: 50%;
+    --tl-gap: 2.75rem;
+  }
+
+  .tl__cap {
+    justify-content: center;
+  }
+
+  .tl__cap-label {
+    margin-left: 0;
+  }
+
+  .tl-year__marker {
+    justify-content: center;
+    padding-left: 0;
+    min-height: 2.6rem;
+  }
+
+  .tl-year__label {
+    position: absolute;
+    left: calc(50% + 3.25rem);
+    margin: 0;
+  }
+
+  .tl-year__count {
+    position: absolute;
+    right: calc(50% + 3.25rem);
+    margin: 0;
+  }
+
+  /* Staggered alternating grid: each card spans two rows, so cards on
+     opposite sides interleave instead of sitting in a straight ladder. */
+  .tl-entries {
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: minmax(1rem, auto);
+    column-gap: calc(var(--tl-gap) * 2);
+    row-gap: 0.9rem;
+  }
+
+  .tl-entry {
+    grid-row: var(--row) / span 2;
+    padding-left: 0;
+  }
+
+  .tl-entry[data-side='left'] {
+    grid-column: 1;
+  }
+
+  .tl-entry[data-side='right'] {
+    grid-column: 2;
+  }
+
+  .tl-entry[data-side='left']::before {
+    left: auto;
+    right: calc(var(--tl-gap) * -1);
+  }
+
+  .tl-entry[data-side='left']::after {
+    left: auto;
+    right: calc(var(--tl-gap) * -1 - var(--node) / 2 - 1px);
+  }
+
+  .tl-entry[data-side='right']::before {
+    left: calc(var(--tl-gap) * -1);
+  }
+
+  .tl-entry[data-side='right']::after {
+    left: calc(var(--tl-gap) * -1 - var(--node) / 2 + 1px);
+  }
+}
+
+/* Entries beyond the initial count stay hidden until "See More Entries"
+   (only when JavaScript is running; without it everything is visible). */
+.js [data-overflow] {
+  display: none;
+}
+
+/* ── Card ───────────────────────────────────────────────────────────────── */
+.tl-card {
+  --frame-cut: 14px;
+  --frame-fill: var(--panel-bg);
+  display: grid;
+  grid-template-columns: 1fr;
+  height: 100%;
+  container-type: inline-size; /* card content adapts to the card's own width */
+  transition:
+    background-color var(--dur) var(--ease),
+    filter var(--dur) var(--ease),
+    opacity var(--dur-slow) var(--ease),
+    transform var(--dur-slow) var(--ease);
+}
+
+/* Cards fade and rise into view the first time they scroll on screen.
+   The script only adds .has-reveal when motion is allowed. */
+.tl.has-reveal .tl-entry:not(.is-revealed) .tl-card {
+  opacity: 0;
+  transform: translateY(1.5rem);
+}
+
+.tl.has-reveal .tl-entry:not(.is-revealed)::before {
+  opacity: 0;
+}
+
+/* A restrained lift on hover (hover is tracked on the entry, which doesn't
+   move, so the card can't flicker at its edge). */
+@media (prefers-reduced-motion: no-preference) {
+  .tl-entry.is-revealed:hover .tl-card,
+  .tl:not(.has-reveal) .tl-entry:hover .tl-card {
+    transform: translateY(-3px);
+    transition-duration: var(--dur), var(--dur), var(--dur-slow), var(--dur);
+  }
+}
+
+.tl-card:hover,
+.tl-entry.is-active .tl-card {
+  --frame-fill: rgb(28 21 12 / 0.94);
+  --frame-line: var(--c-amber);
+  filter: drop-shadow(0 0 calc(2px + 8px * var(--fx)) rgb(255 179 71 / 0.35));
+}
+
+.tl-card:has(.tl-card__link:focus-visible) {
+  outline: 2px solid var(--c-amber-hi);
+  outline-offset: 4px;
+}
+
+.tl-card__link:focus-visible {
+  outline: none;
+}
+
+.tl-card__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.45rem 0.9rem 0.4rem 1.1rem;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.tl-card__entry,
+.tl-card__flag {
+  white-space: nowrap;
+}
+
+.tl-card__entry {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.16em;
+  color: var(--c-amber);
+}
+
+.tl-card__head .stripes {
+  flex: 0 1 2.75rem;
+  min-width: 0.75rem;
+  height: 0.6rem;
+  margin-left: auto;
+  background-image: repeating-linear-gradient(-60deg, var(--accent) 0 3px, transparent 3px 8px);
+}
+
+.tl-card__flag {
+  padding: 0 0.4rem;
+  background: var(--c-amber);
+  color: var(--c-ink);
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+}
+
+.tl-card__flag--draft {
+  background: transparent;
+  color: var(--c-amber);
+  border: 1px dashed var(--c-amber);
+}
+
+.tl-card__main {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+  padding: 0.9rem 1rem 0.5rem 1.1rem;
+}
+
+@container (min-width: 440px) {
+  .tl-card__main {
+    grid-template-columns: 1fr minmax(8.5rem, 42%);
+    align-items: start;
+  }
+}
+
+.tl-card__title {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-shadow: var(--glow);
+}
+
+.tl-card__link {
+  color: var(--c-amber-hi);
+  text-decoration: none;
+}
+
+/* Whole card is clickable: the title link stretches over it. */
+.tl-card__link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.tl-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.9rem;
+  margin-top: 0.45rem;
+}
+
+.tl-card__desc {
+  margin-top: 0.6rem;
+  font-size: var(--step--1);
+  line-height: 1.55;
+  color: var(--c-text);
+}
+
+.tl-card__media {
+  position: relative;
+  order: -1;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  background: var(--c-bg-2);
+}
+
+@container (min-width: 440px) {
+  .tl-card__media {
+    order: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+
+.tl-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: filter var(--dur-slow) var(--ease);
+}
+
+/* Amber duotone at rest, full colour on hover / when active. */
+.tl-card__media[data-tint='amber'] img {
+  filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-8deg) brightness(0.82) contrast(1.08);
+}
+
+.tl-card:hover .tl-card__media img,
+.tl-entry.is-active .tl-card__media img {
+  filter: none;
+}
+
+.tl-card__media::after {
+  /* faint scanlines over thumbnails */
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / calc(0.25 * var(--fx))) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+/* One bright scan line sweeps down the thumbnail on hover. */
+.tl-card__media::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent 42%, rgb(255 208 128 / 0.22) 50%, transparent 58%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tl-card:hover .tl-card__media::before {
+    animation: scan-sweep calc(900ms * var(--speed)) var(--ease) 1;
+  }
+}
+
+@keyframes scan-sweep {
+  from {
+    opacity: 1;
+    transform: translateY(-55%);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(55%);
+  }
+}
+
+.no-signal {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-ui);
+  letter-spacing: 0.2em;
+  color: var(--c-text-dim);
+  background:
+    repeating-linear-gradient(90deg, rgb(255 179 71 / 0.06) 0 1px, transparent 1px 9px),
+    var(--c-bg-2);
+}
+
+.tl-card__foot {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  padding: 0.55rem 0.9rem 0.75rem 1.1rem;
+  margin-top: auto;
+}
+
+.tl-card__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.tl-card__open {
+  --frame-cut: 7px;
+  margin-left: auto;
+  min-height: 2rem;
+  padding: 0.2rem 0.75rem;
+  font-size: var(--step--2);
+}
+
+.tl-card:hover .tl-card__open {
+  --frame-fill: var(--c-amber);
+  color: var(--c-ink);
+  text-shadow: none;
+}
+
+/* ── See more ───────────────────────────────────────────────────────────── */
+.tl__more {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  margin-top: 2rem;
+}
+
+.tl__more[hidden] {
+  display: none;
+}
+
+.tl__end {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.5rem;
+}
+
+/* "End of archive" only once every entry is visible. */
+.js .tl__more:not([hidden]) ~ .tl__end {
+  display: none;
+}
+
+.tl__end-label {
+  position: relative;
+  z-index: 1;
+  padding: 0.15rem 0.6rem;
+  background: var(--c-bg);
+}
+
+@container (max-width: 759px) {
+  .tl__end {
+    justify-content: flex-start;
+  }
+}
+
+.tl-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+}
+
+/* ═════════════════════════ CONTACT ═══════════════════════════════════════ */
+.contact__grid {
+  display: grid;
+  gap: clamp(1.25rem, 1rem + 2vw, 2.5rem);
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .contact__grid {
+    grid-template-columns: 0.9fr 1.3fr;
+  }
+}
+
+.contact__art {
+  --frame-cut: 14px;
+  --frame-fill: var(--c-bg-2);
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+}
+
+.contact__art svg {
+  width: 100%;
+  height: 100%;
+}
+
+.contact__heading {
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: var(--glow-strong);
+}
+
+.contact__blurb {
+  margin-top: 0.6rem;
+  max-width: 60ch;
+}
+
+.contact__actions {
+  margin-top: 1.25rem;
+}
+
+/* One channel per row, and the full address is always shown (it's the
+   information people came for): it wraps rather than being cut off. */
+.directory {
+  container-type: inline-size;
+  display: grid;
+  gap: 0.5rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.directory a {
+  --frame-cut: 8px;
+  --frame-fill: rgb(16 13 8 / 0.55);
+  --frame-line: var(--line-soft);
+  display: grid;
+  grid-template-columns: auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.15rem 0.75rem;
+  min-height: 3rem;
+  padding: 0.45rem 0.9rem;
+  text-decoration: none;
+  color: var(--c-amber);
+}
+
+.directory a:hover {
+  --frame-fill: rgb(255 179 71 / 0.12);
+  --frame-line: var(--line);
+  color: var(--c-amber-hi);
+}
+
+.directory__ch {
+  font-family: var(--font-ui);
+  font-size: var(--step--2);
+  letter-spacing: 0.12em;
+  color: var(--c-text-dim);
+}
+
+.directory__name {
+  font-family: var(--font-ui);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.directory__value {
+  font-size: var(--step--1);
+  color: var(--c-text-dim);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+/* Narrow: the address moves onto its own line under the channel name. */
+@container (max-width: 30rem) {
+  .directory a {
+    grid-template-columns: auto auto minmax(0, 1fr);
+  }
+
+  .directory__value {
+    grid-column: 3;
+    text-align: left;
+  }
+}
+
+.directory .icon {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+/* ═════════════════════════ FOOTER ════════════════════════════════════════ */
+.site-footer {
+  border-top: 1px solid var(--line-faint);
+  padding-block: 1.1rem 1.4rem;
+}
+
+.site-footer__inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  justify-content: space-between;
+}
