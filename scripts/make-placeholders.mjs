@@ -202,6 +202,7 @@ const projects = ['unsubscribe', 'dark-souls-ttrpg', 'collaborate', 'cheating-ca
 console.log('Generating placeholders…');
 for (const slug of projects) {
   const dir = path.join(content, 'projects', slug);
+  if (!fs.existsSync(dir)) continue; // renamed, removed or replaced with real work
   await write(path.join(dir, 'cover.webp'), sceneSvg(slug, 'COVER', '1600×900', `projects/${slug}/cover.webp`), 1600, 900);
   await write(path.join(dir, 'background.webp'), sceneSvg(slug, 'BACKGROUND', '2560×1440', `projects/${slug}/background.webp`), 2560, 1440);
 }

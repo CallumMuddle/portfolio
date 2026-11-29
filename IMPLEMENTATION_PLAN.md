@@ -12,6 +12,7 @@ Implementation notes (differences from the plan):
 - Hardware layout: BRIGHT and CRT knobs and the selector dial on the right rail, MODE and SOUND switches under the PWR lamp on the left rail, and RESET as the lit button in the middle of the bottom rail. The LED meter on the top rail shows timeline progress on the homepage and reading progress elsewhere. Brightness uses the configured 80–115% range.
 - Timeline entries are centred on the reading line with a shared helper (`scrollEntryToLine`). The browser's own `scrollIntoView` includes the space kept clear for the sticky nav, which put entries about 120px low and could make the entry above the active one. This also fixes "Return to timeline".
 - Display colours (added after Phase 6, on request): Amber (default, per the brief), Yellow, Green, Blue and White presets in `theme.css`, chosen in Display settings or cycled with a COLOUR button on the casing's left rail. Palette tokens were renamed `--c-amber*` → `--c-primary*`; see-through colours use relative colour syntax and lamps/LEDs/code colours are derived, so a preset is just eight colours and two tint filters. Every preset keeps text at WCAG AA (lowest measured 5.4:1). The casing metal does not change.
+- Real project content: `collaborate/` became `eco-warriors/` (Eco-Warriors, written up from the team documentation and the reflective journal, with a YouTube video, a landscape home-screen cover, Unity game-view, 3D cast and editor screenshots, two excerpts from GameLogic.cs, and the Android APK as a download; dated 2025-12-04, the hand-in deadline). `npm run placeholders` now skips project folders that no longer exist.
 - Project hover sound (added on request): with SOUND on, moving a mouse or pen onto a timeline card plays a short synthesised crackle over a swelling mains buzz (`warmUp` in `audio.ts`, about 40% of a button press's loudness and about 0.25 s long). It doesn't play for touch, when cards scroll under a still mouse, more than once per card within 0.5 s, or more than once every 120 ms. Because browsers block audio until a click or key press, the first click or key press on each page wakes audio, and hovers before that are skipped rather than queued. `HOVER_LEVEL` sets its level, and an optional `src/assets/audio/hover.*` file replaces it.
 - Phase 6 additions: Markdown links to another note's `index.md` become page links (base-path safe); optional `src/assets/icons/logo.svg`, `src/assets/og.*` and `src/assets/audio/*` slots are wired up; buttons that need JavaScript are hidden without it; `scroll-padding-bottom` keeps keyboard focus clear of the casing's bottom rail; the contact list shows full addresses (single column, wrapping). CI uses `node:24`, a `check` job on branches/merge requests and a `pages` job on the default branch.
 
@@ -71,7 +72,7 @@ The concept's sample text ("first-person narrative game about digital burnout", 
    │  ├─ projects/
    │  │  ├─ unsubscribe/         index.md, cover.webp, background.webp, …
    │  │  ├─ dark-souls-ttrpg/
-   │  │  ├─ collaborate/
+   │  │  ├─ eco-warriors/        (was collaborate/)
    │  │  └─ cheating-card-game/
    │  └─ _template/project/      ← duplicate-me template (underscore = never published)
    ├─ assets/

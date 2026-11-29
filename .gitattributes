@@ -18,3 +18,4 @@
 *.zip   binary
 *.wasm  binary
 *.pck   binary
+*.apk   binary
