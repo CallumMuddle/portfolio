@@ -3,8 +3,8 @@
  *
  * Silent unless the visitor has switched sound on (Display settings or the
  * SOUND switch). Nothing audio-related is created until then. Sounds play in
- * response to the visitor's own clicks, drags and keys, plus a quiet crackle
- * when the mouse moves onto a project card (see initHoverSounds).
+ * response to the visitor's own clicks, drags and keys, plus a soft tick when
+ * the mouse moves onto a project card (see initHoverSounds).
  */
 import { getSettings } from './settings';
 
@@ -55,20 +55,18 @@ function context() {
   return ctx;
 }
 
-/** Half a second of white noise per audio context, reused by every sound. */
+/** A tenth of a second of white noise per audio context, reused by every click. */
 const noiseBuffers = new WeakMap<BaseAudioContext, AudioBuffer>();
 function noise(c: BaseAudioContext) {
   let buffer = noiseBuffers.get(c);
   if (!buffer) {
-    buffer = c.createBuffer(1, Math.ceil(c.sampleRate * 0.5), c.sampleRate);
+    buffer = c.createBuffer(1, Math.ceil(c.sampleRate * 0.1), c.sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
     noiseBuffers.set(c, buffer);
   }
   return buffer;
 }
-
-const between = (min: number, max: number) => min + Math.random() * (max - min);
 
 /** A filtered burst of noise: the "click" part of each sound. */
 function click(c: BaseAudioContext, out: AudioNode, at: number, { freq = 3000, q = 1.2, gain = 0.15, length = 0.014, type = 'bandpass' as BiquadFilterType } = {}) {
@@ -101,54 +99,6 @@ function thump(c: BaseAudioContext, out: AudioNode, at: number, { from = 180, to
   osc.stop(at + length + 0.01);
 }
 
-/**
- * A tube flickering on: a crackle of static that catches a few times, over a
- * low mains buzz that swells up as it warms. Slightly different every time.
- */
-function warmUp(c: BaseAudioContext, out: AudioNode, at: number, level = HOVER_LEVEL) {
-  const length = between(0.28, 0.34);
-
-  // Static: band-passed noise, flickering on and off as it catches.
-  const hiss = c.createBufferSource();
-  hiss.buffer = noise(c);
-  const band = c.createBiquadFilter();
-  band.type = 'bandpass';
-  band.frequency.value = between(3000, 4200);
-  band.Q.value = 0.7;
-  const hissEnv = c.createGain();
-  let t = at;
-  for (let i = 0; i < 4; i++) {
-    hissEnv.gain.setValueAtTime(between(0.05, 0.1) * level, t);
-    t += between(0.01, 0.026);
-    hissEnv.gain.setValueAtTime(between(0.004, 0.018) * level, t);
-    t += between(0.008, 0.022);
-  }
-  hissEnv.gain.setValueAtTime(0.035 * level, t);
-  hissEnv.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  hiss.connect(band).connect(hissEnv).connect(out);
-  hiss.start(at, between(0, 0.15));
-  hiss.stop(at + length + 0.02);
-
-  // Buzz: a mains-hum sawtooth whose tone opens up and settles (the "vroom").
-  const buzz = c.createOscillator();
-  buzz.type = 'sawtooth';
-  buzz.frequency.setValueAtTime(92, at);
-  buzz.frequency.exponentialRampToValueAtTime(120, at + 0.12);
-  const tone = c.createBiquadFilter();
-  tone.type = 'lowpass';
-  tone.Q.value = 2.5;
-  tone.frequency.setValueAtTime(200, at);
-  tone.frequency.exponentialRampToValueAtTime(1300, at + 0.13);
-  tone.frequency.exponentialRampToValueAtTime(420, at + length);
-  const buzzEnv = c.createGain();
-  buzzEnv.gain.setValueAtTime(0.0001, at);
-  buzzEnv.gain.exponentialRampToValueAtTime(0.06 * level, at + 0.07);
-  buzzEnv.gain.exponentialRampToValueAtTime(0.0001, at + length);
-  buzz.connect(tone).connect(buzzEnv).connect(out);
-  buzz.start(at);
-  buzz.stop(at + length + 0.02);
-}
-
 /** Builds one generated sound into `out`, starting at `at` seconds. */
 export function synthesise(kind: Sound, c: BaseAudioContext, out: AudioNode, at: number) {
   switch (kind) {
@@ -169,7 +119,8 @@ export function synthesise(kind: Sound, c: BaseAudioContext, out: AudioNode, at:
       click(c, out, at, { freq: 2800, gain: 0.14, length: 0.012 });
       break;
     case 'hover':
-      warmUp(c, out, at);
+      // A single soft tick: a little lower and quieter than a knob tick.
+      click(c, out, at, { freq: 2400, q: 1.5, gain: 0.09 * HOVER_LEVEL, length: 0.012 });
       break;
   }
 }
@@ -226,7 +177,7 @@ export function playSound(kind: Sound) {
 }
 
 /**
- * The crackle when the mouse moves onto a project card. Only for a mouse or
+ * The tick when the mouse moves onto a project card. Only for a mouse or
  * pen (a tap opens the project straight away), and not when cards scroll
  * underneath a mouse that's standing still.
  */

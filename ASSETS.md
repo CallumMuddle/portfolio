@@ -56,7 +56,7 @@ Project images and files live **in each project's own folder** instead (`src/con
 | --- | --- | --- |
 | Placeholder images and sample PDF | `npm run placeholders` (`scripts/make-placeholders.mjs`) | Replace the files with your own |
 | Casing wear texture (`src/assets/textures/metal-wear.svg`) | `npm run casing-texture` (`scripts/make-casing-texture.mjs`) | Change `SEED` and rerun for a different pattern, or replace it (see above) |
-| Interface sounds | `src/scripts/audio.ts`, synthesised live with the Web Audio API | Change `VOLUME` (all sounds) or `HOVER_LEVEL` (project-card crackle), or add sound files (see above) |
+| Interface sounds | `src/scripts/audio.ts`, synthesised live with the Web Audio API | Change `VOLUME` (all sounds) or `HOVER_LEVEL` (project-card tick), or add sound files (see above) |
 | Responsive image copies | Astro at build time | Automatic |
 
 ## 5. Sources and licences

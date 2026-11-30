@@ -14,7 +14,7 @@ initTimeline();
 initParallax(getStageElement());
 initEmbeds();
 initLightbox();
-initHoverSounds('.tl-card'); // a quiet crackle as the mouse moves onto a project (only with sound on)
+initHoverSounds('.tl-card'); // a soft tick as the mouse moves onto a project (only with sound on)
 
 // Arriving at /#section: fonts and images can shift the page slightly after the
 // browser's first jump, so settle on the target once they've loaded
