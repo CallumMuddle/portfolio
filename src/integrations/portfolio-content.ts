@@ -19,6 +19,7 @@ import { fileURLToPath } from 'node:url';
 import { createMediaPlugin } from './markdown-media';
 
 const IMAGE_EXT = /\.(png|jpe?g|webp|avif|gif|svg|tiff?)$/i;
+const POSTER = /\.poster\.(png|jpe?g|webp)$/i;
 const MIME: Record<string, string> = {
   '.pdf': 'application/pdf', '.zip': 'application/zip', '.txt': 'text/plain; charset=utf-8',
   '.mp4': 'video/mp4', '.webm': 'video/webm', '.m4v': 'video/mp4', '.ogv': 'video/ogg', '.mov': 'video/quicktime',
@@ -53,7 +54,8 @@ function collectPublishable(contentDir: string): string[] {
         walk(abs, relPath, rel === '' || rel === 'projects' ? 0 : depthInEntry + 1);
       } else if (entry.isFile()) {
         if (/\.md$/i.test(entry.name)) continue;
-        if (depthInEntry === 0 && IMAGE_EXT.test(entry.name)) continue;
+        // Video posters (clip.poster.jpg) are referenced from HTML, not imported, so publish them as-is.
+        if (depthInEntry === 0 && IMAGE_EXT.test(entry.name) && !POSTER.test(entry.name)) continue;
         if (rel === '') continue; // nothing loose at the content root
         out.push(relPath);
       }

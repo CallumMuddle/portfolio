@@ -6,11 +6,15 @@
  *   Gallery    Two or more images on consecutive lines (no blank line between).
  *              Alt text becomes the caption.
  *   Video      ![Caption](./clip.mp4)  (.mp4 .webm .m4v .ogv .mov)
+ *              An optional clip.poster.jpg beside it is shown before it plays.
  *   Audio      ![Caption](./theme.mp3) (.mp3 .ogg .wav .m4a)
  *   YouTube /  A bare https://youtube.com/watch?v=… or https://vimeo.com/… URL
  *   Vimeo      on its own line. Rendered as a click-to-load player.
  *   Download   [Label](./file.pdf) on its own line becomes a download button.
  *              Any relative link to a non-image file is published with the site.
+ *   Link       [Label](https://…) on its own line becomes a link button in the
+ *   button     same style, showing the site's name (or the link's "title").
+ *              Several button links on consecutive lines sit in one row.
  *   Embed      ```embed
  *              src: ./web-build/index.html   (or an https:// URL, e.g. itch.io)
  *              title: My prototype
@@ -28,6 +32,8 @@ import { fileURLToPath } from 'node:url';
 const IMAGE_EXT = new Set(['png', 'jpg', 'jpeg', 'webp', 'avif', 'gif', 'svg', 'tif', 'tiff']);
 const VIDEO_EXT = new Set(['mp4', 'webm', 'm4v', 'ogv', 'mov']);
 const AUDIO_EXT = new Set(['mp3', 'ogg', 'wav', 'm4a', 'oga']);
+/** Still frames for videos: clip.poster.jpg beside clip.mp4 (published as-is, see portfolio-content.ts). */
+const POSTER_EXT = ['jpg', 'jpeg', 'webp', 'png'];
 
 type AnyNode = { type: string; [key: string]: any };
 type Ctx = {
@@ -57,6 +63,22 @@ const extOf = (url: string) => {
 
 const isRelative = (url: string) =>
   !!url && !/^([a-z][a-z0-9+.-]*:|\/\/|\/|#|\?)/i.test(url);
+
+/** Short name for a web address, shown on link buttons: "garden-festival.co.uk", "GitLab Pages". */
+export const siteLabel = (url: string) => {
+  let host: string;
+  try {
+    host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+  if (host.endsWith('.gitlab.io')) return 'GitLab Pages';
+  if (host.endsWith('.github.io')) return 'GitHub Pages';
+  const named: Record<string, string> = { 'gitlab.com': 'GitLab', 'github.com': 'GitHub', 'itch.io': 'itch.io' };
+  if (named[host]) return named[host]!;
+  if (host.endsWith('.itch.io')) return 'itch.io';
+  return host;
+};
 
 export const formatBytes = (bytes: number) => {
   if (bytes < 1024) return `${bytes} B`;
@@ -173,6 +195,32 @@ export function createMediaPlugin({ base, contentDir }: MediaPluginOptions) {
           return;
         }
 
+        // ── Stand-alone links → a row of download / link buttons ───────────
+        const isFileLink = (k: AnyNode) => {
+          if (k.type !== 'link' || !isRelative(k.url ?? '')) return false;
+          const ext = extOf(k.url);
+          return !!ext && ext !== 'md' && ext !== 'html' && ext !== 'htm';
+        };
+        // A labelled web link. A bare URL is left alone (it may be a video).
+        const isWebButton = (k: AnyNode) => {
+          const url: string = k.url ?? '';
+          if (k.type !== 'link' || !/^https?:\/\//i.test(url)) return false;
+          const text = ctx.textContent(k).trim();
+          return !!text && text !== url && text !== url.replace(/^https?:\/\//, '');
+        };
+        if (kids.every((k) => isFileLink(k) || isWebButton(k))) {
+          ctx.setProperty(node, 'data', { hName: 'p', hProperties: { className: ['md-download-row'] } });
+          for (const k of kids) {
+            if (!isWebButton(k)) continue; // file links become download buttons in link() below
+            const meta = String(k.title ?? '').trim() || siteLabel(k.url);
+            if (k.title) ctx.setField(k, 'title', null);
+            ctx.setProperty(k, 'data', {
+              hProperties: { className: ['md-download', 'md-download--link'], 'data-meta': meta },
+            });
+          }
+          return;
+        }
+
         if (kids.length !== 1) return;
         const only = kids[0]!;
 
@@ -182,13 +230,20 @@ export function createMediaPlugin({ base, contentDir }: MediaPluginOptions) {
           if (!VIDEO_EXT.has(ext) && !AUDIO_EXT.has(ext)) return;
           const caption = (only.alt ?? '').trim();
           let src = only.url;
+          let poster = '';
           if (isRelative(only.url)) {
             const file = publish(only.url);
             if (!file.exists) ctx.report({ message: `Media file not found: ${only.url}`, node: only, severity: 'warning' });
             src = file.href;
+            // clip.mp4 → clip.poster.jpg (or .webp / .png) beside it is shown before the video plays.
+            if (VIDEO_EXT.has(ext)) {
+              const stem = (only.url.split(/[?#]/)[0] ?? '').replace(/\.[^./]+$/, '');
+              const found = POSTER_EXT.map((e) => publish(`${stem}.poster.${e}`)).find((p) => p.exists);
+              if (found) poster = found.href;
+            }
           }
           const media = VIDEO_EXT.has(ext)
-            ? `<video controls preload="metadata" playsinline src="${escapeHtml(src)}"${caption ? ` aria-label="${escapeHtml(caption)}"` : ''}><a href="${escapeHtml(src)}">Download the video</a></video>`
+            ? `<video controls preload="metadata" playsinline src="${escapeHtml(src)}"${poster ? ` poster="${escapeHtml(poster)}"` : ''}${caption ? ` aria-label="${escapeHtml(caption)}"` : ''}><a href="${escapeHtml(src)}">Download the video</a></video>`
             : `<audio controls preload="metadata" src="${escapeHtml(src)}"${caption ? ` aria-label="${escapeHtml(caption)}"` : ''}><a href="${escapeHtml(src)}">Download the audio</a></audio>`;
           ctx.replaceNode(node, {
             type: 'html',
@@ -209,15 +264,7 @@ export function createMediaPlugin({ base, contentDir }: MediaPluginOptions) {
               type: 'html',
               value: embedFacade({ src: video.src, title: `${video.provider} video`, aspect: '16 / 9', kind: 'video', provider: video.provider, fallbackHref: url }),
             });
-            return;
           }
-        }
-
-        // ── Stand-alone link to a local file → download button ─────────────
-        if (isRelative(url)) {
-          const ext = extOf(url);
-          if (!ext || ext === 'md' || ext === 'html' || ext === 'htm') return;
-          ctx.setProperty(node, 'data', { hName: 'p', hProperties: { className: ['md-download-row'] } });
         }
       },
 

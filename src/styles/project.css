@@ -350,6 +350,7 @@
 
 .md-gallery__item {
   display: grid;
+  align-content: start; /* keep images level when captions differ in length */
   gap: 0.35rem;
   margin: 0;
 }
@@ -504,6 +505,24 @@
   content: '⤓';
   font-size: 1.25em;
   line-height: 1;
+}
+
+/* Several buttons on consecutive lines stack as one block, all as wide as the
+   widest (never wider than the column), with the file details lined up on the right. */
+.md-download-row {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  gap: 0.75rem;
+}
+
+.md-download-row .md-download::after {
+  margin-left: auto;
+}
+
+/* Link buttons ([Label](https://…) on its own line) */
+.md-download-row .md-download--link::before {
+  content: '↗';
+  content: '↗' / '';
 }
 
 .md-download-row .md-download::after {

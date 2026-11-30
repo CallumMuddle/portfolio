@@ -307,6 +307,8 @@ Obsidian's own image format, `![[screenshot.webp|Caption]]`, works too.
 ![Gameplay capture](./gameplay.mp4)
 ```
 
+To show a still image before the video plays (useful when the first frame is black), put an image with the same name plus `.poster` beside it, such as `gameplay.poster.jpg`. It's picked up automatically.
+
 **A YouTube or Vimeo address on a line of its own** becomes a player:
 
 ```markdown
@@ -328,6 +330,17 @@ A link to a file in the project folder, **on a line of its own**, becomes a down
 ```
 
 Any file type works: PDF, ZIP, game builds and so on. Files in the project folder are published with the site automatically.
+
+### Link buttons
+
+A link to a website, **on a line of its own**, becomes a button in the same style, showing the site's name (for example `garden-festival.co.uk`, `GitLab` or `GitLab Pages`). Put several on consecutive lines to stack them as one block of equal-width buttons:
+
+```markdown
+[Visit the live site](https://www.garden-festival.co.uk/)
+[View the code](https://gitlab.com/you/project "Source on GitLab")
+```
+
+Text in quotes after the address replaces the site's name on the button. Download links can share the same row. A bare address with no label is left as a normal link, so YouTube and Vimeo addresses still become players.
 
 ### Playable builds and embeds
 
