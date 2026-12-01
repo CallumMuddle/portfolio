@@ -5,11 +5,12 @@ import { defineConfig } from 'astro/config';
 import portfolioContent from './src/integrations/portfolio-content';
 import { amberCodeTheme } from './src/config/code-theme';
 
-// ── Base path (GitLab Pages) ────────────────────────────────────────────────
+// ── Base path (GitLab Pages / GitHub Pages) ─────────────────────────────────
 // GitLab's CI sets CI_PAGES_URL (for example https://name.gitlab.io/portfolio).
 // Reading it means `site` and `base` are always correct, whether GitLab serves
 // the site from a sub-folder (/portfolio/) or from its own domain (/).
-// To override, set SITE_URL and/or BASE_PATH environment variables.
+// On GitHub, .github/workflows/pages.yml sets SITE_URL and BASE_PATH from the
+// repository's Pages settings. Set them yourself to override either.
 const pagesUrl = process.env.CI_PAGES_URL ? new URL(process.env.CI_PAGES_URL) : undefined;
 const site = process.env.SITE_URL ?? pagesUrl?.origin ?? 'http://localhost:4321';
 let base = process.env.BASE_PATH ?? pagesUrl?.pathname ?? '/';

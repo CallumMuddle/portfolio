@@ -521,6 +521,8 @@ npm run preview
 
 The project includes `.gitlab-ci.yml`, a ready-made GitLab "pipeline". Every time you push changes to the `main` branch, GitLab builds the site, checks every link and publishes it. Other branches are built and checked but not published.
 
+Using GitHub instead? See [Deploy with GitHub Pages](#deploy-with-github-pages) at the end of this section.
+
 ### First time
 
 1. **Create a GitLab account** at [gitlab.com](https://gitlab.com) (or use your university's GitLab).
@@ -575,6 +577,28 @@ The same file works on any GitLab version. Your administrator needs to have **Pa
 ### If the pipeline fails
 
 Open the failed job in *Build → Pipelines* and scroll to the red text near the bottom. Usually it names a file and a problem (for example a missing image or a mistake in a project's details). Fix it on your computer, check with `npm run build`, then push again. The live site stays as it was until a pipeline succeeds.
+
+### Deploy with GitHub Pages
+
+The project also includes `.github/workflows/pages.yml`, which does the same job on GitHub. Every push to `main` builds the site, checks every link and publishes it. Other branches and pull requests are built and checked but not published. GitLab and GitHub each ignore the other's file, so you can use either or both.
+
+1. **Create an empty repository** on [github.com/new](https://github.com/new). Give it a name (e.g. `portfolio`) and leave *Add a README*, *.gitignore* and *licence* unticked.
+2. **Send your files to it**, as in step 3 above but with the GitHub address, e.g. `https://github.com/your-username/portfolio.git`. The first push opens a "Connect to GitHub" window: choose *Sign in with your browser*.
+3. **Switch Pages on:** in the repository open *Settings → Pages → Build and deployment* and set **Source** to **GitHub Actions**.
+4. **Run it:** push again, or open *Actions → GitHub Pages → Run workflow*. A green tick means it worked. The address is shown on the finished run and under *Settings → Pages*, e.g. `https://your-username.github.io/portfolio/`.
+
+Good to know:
+
+- **Public or private:** free GitHub accounts can only publish Pages from a **public** repository. Private needs GitHub Pro, which students can get free through the GitHub Student Developer Pack.
+- **The base path is automatic.** The workflow reads the address from your Pages settings, so `/portfolio/` (or `/` for a repository named `your-username.github.io`, or a custom domain added under *Settings → Pages*) is picked up on the next run.
+- **If the first run fails with "Get Pages site failed"**, Pages isn't switched on yet (step 3). Do that, then open the run and choose *Re-run all jobs*. For other failures, open the run, click the red step and read the message near the bottom, as with GitLab.
+- **To try the GitHub address on your computer** before pushing, build with the same settings in PowerShell, then open `http://localhost:4321/portfolio/`:
+
+  ```powershell
+  $env:BASE_PATH = '/portfolio/'; npm run build; npm run check-links; npm run preview
+  ```
+
+  Close the terminal afterwards (or run `Remove-Item Env:BASE_PATH`) so your normal builds go back to `/`.
 
 ---
 

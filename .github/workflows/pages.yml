@@ -1,0 +1,84 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  GitHub Actions: builds the site and publishes it with GitHub Pages.
+#
+#  - Pushing to the default branch (usually `main`) builds, checks and publishes.
+#  - Pushing any other branch, or opening a pull request, builds and checks
+#    only, so mistakes are caught before they reach the live site.
+#  - "Run workflow" on the Actions tab publishes the default branch again.
+#
+#  The address the site lives at (and so its base path, such as /portfolio/)
+#  is read from the repository's Pages settings by actions/configure-pages and
+#  passed to the build as SITE_URL and BASE_PATH (see astro.config.ts).
+#
+#  One-time setup on GitHub: Settings → Pages → Build and deployment →
+#  Source: GitHub Actions. See "Deploy with GitHub Pages" in README.md.
+#  (The GitLab pipeline in .gitlab-ci.yml does the same job on GitLab.)
+# ─────────────────────────────────────────────────────────────────────────────
+name: GitHub Pages
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Publish one version at a time, without cancelling one that's already going out.
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # Check every other branch and pull request without publishing.
+  check:
+    if: github.event_name == 'pull_request' || github.ref_name != github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run build
+      - run: npm run check-links
+
+  # Build the default branch for its Pages address.
+  build:
+    if: github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - id: pages
+        uses: actions/configure-pages@v6
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: ${{ steps.pages.outputs.origin }}
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      - run: npm run check-links
+        env:
+          BASE_PATH: ${{ steps.pages.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  # Publish what the build job produced.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
