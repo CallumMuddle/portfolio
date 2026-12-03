@@ -656,10 +656,11 @@
   background: var(--c-bg-2);
 }
 
+/* Beside the text on wider cards. Stays 16:9, the shape of the covers, so
+   nothing is cropped off the sides. */
 @container (min-width: 440px) {
   .tl-card__media {
     order: 0;
-    aspect-ratio: 4 / 3;
   }
 }
 
