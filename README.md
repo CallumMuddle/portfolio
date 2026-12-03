@@ -133,6 +133,8 @@ You can use **bold**, *italics* and [links](https://example.com).
 - Leave a line empty after the colon (like `location:`) to hide it.
 - To change the portrait, replace `portrait.webp` with your own image (square, about 800×800) or change the file name after `portrait:`.
 - The site's name in the nav bar and browser tab comes from `name` in `src/config/site.config.ts`, so change it there too.
+- The **Operator record** panel under the portrait (wider screens only; hidden on phones) shows `handle`, `location` and `status`, then archive stats counted from your projects every time the site builds, so there's nothing to update: number of entries, the year of your oldest, the month of your newest, how many projects have a download, how many have the status `Live` or are still in development, and a bar of projects by field (every category with "game" in it counts as Games). The rules are in `src/lib/stats.ts`. Rows with nothing to count are hidden.
+- **Decoding text:** headings, labels and short readout values across the site flicker through random characters and settle the first time they scroll into view. Add `data-decode` to any short piece of text in a page or component to give it the same effect, or edit the list at the top of `src/scripts/decode.ts`. It's off for visitors who prefer reduced motion and in the Clean display mode.
 
 ---
 

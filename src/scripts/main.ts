@@ -6,6 +6,7 @@ import { initEmbeds, initLightbox } from './media';
 import { getStageElement, initParallax } from './backgrounds';
 import { initHardware } from './hardware';
 import { initHoverSounds } from './audio';
+import { initDecode } from './decode';
 
 initNav();
 initSettingsPanel();
@@ -15,6 +16,7 @@ initParallax(getStageElement());
 initEmbeds();
 initLightbox();
 initHoverSounds('.tl-card'); // a soft tick as the mouse moves onto a project (only with sound on)
+initDecode(); // headings, labels and readout values decode into place as they appear (not with reduced motion or in Clean mode)
 
 // Arriving at /#section: fonts and images can shift the page slightly after the
 // browser's first jump, so settle on the target once they've loaded

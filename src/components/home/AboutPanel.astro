@@ -6,48 +6,83 @@ import Panel from '../ui/Panel.astro';
 import Icon from '../ui/Icon.astro';
 import { url } from '../../lib/url';
 import { getProjects } from '../../lib/projects';
+import { archiveStats } from '../../lib/stats';
 
 const about = await getEntry('about', 'about');
 if (!about) throw new Error('Missing src/content/about/index.md');
 const { Content } = await render(about);
 const d = about.data;
-const entries = (await getProjects()).length;
+const projects = await getProjects();
+const entries = projects.length;
+const stats = archiveStats(projects);
+const fieldTotal = stats.fields.reduce((sum, f) => sum + f.count, 0);
 const cvHref = d.cv ? url(`about/${d.cv.replace(/^\.?\//, '')}`) : undefined;
 ---
 
 <Panel id="top" tag="About" icon="user" labelledby="about-name" meta={d.handle ? `ID // ${d.handle}` : undefined}>
   <div class="about__grid">
-    <figure class="about__media frame">
-      {
-        d.portrait ? (
-          <Image
-            src={d.portrait}
-            alt={d.portraitAlt ?? ''}
-            widths={[360, 560, 800]}
-            sizes="(min-width: 1240px) 420px, (min-width: 760px) 36vw, 92vw"
-            loading="eager"
-          />
-        ) : (
-          <div class="no-signal">NO IMAGE</div>
-        )
-      }
-      <figcaption class="label" aria-hidden="true">
-        <span>IMG_01</span><span>REC ●</span>
-      </figcaption>
-    </figure>
+    <div class="about__side">
+      <figure class="about__media frame">
+        {
+          d.portrait ? (
+            <Image
+              src={d.portrait}
+              alt={d.portraitAlt ?? ''}
+              widths={[360, 560, 800]}
+              sizes="(min-width: 1240px) 420px, (min-width: 760px) 36vw, 92vw"
+              loading="eager"
+            />
+          ) : (
+            <div class="no-signal">NO IMAGE</div>
+          )
+        }
+        <figcaption class="label" aria-hidden="true">
+          <span>IMG_01</span><span>REC ●</span>
+        </figcaption>
+      </figure>
+      <section class="stats frame" aria-labelledby="stats-title" data-stats>
+        <h2 class="stats__title label label--bright" id="stats-title">
+          <span class="led" data-kind="active" aria-hidden="true" />
+          Operator record
+        </h2>
+        <dl class="stats__rows">
+          {d.handle && (<><dt>Handle</dt><dd data-decode>{d.handle}</dd></>)}
+          {d.location && (<><dt>Location</dt><dd data-decode>{d.location}</dd></>)}
+          {d.status && (<><dt>Status</dt><dd data-decode>{d.status}</dd></>)}
+          <dt>Entries</dt>
+          <dd data-decode>{entries}</dd>
+          {stats.since && (<><dt>Logging since</dt><dd data-decode>{stats.since}</dd></>)}
+          {stats.latest && (<><dt>Latest entry</dt><dd data-decode>{stats.latest}</dd></>)}
+          {stats.downloads > 0 && (<><dt>Downloads</dt><dd data-decode>{stats.downloads}</dd></>)}
+          {stats.live > 0 && (<><dt>Live sites</dt><dd data-decode>{stats.live}</dd></>)}
+          {stats.inDevelopment > 0 && (<><dt>In development</dt><dd data-decode>{stats.inDevelopment}</dd></>)}
+        </dl>
+        {
+          fieldTotal > 0 && (
+            <>
+              <p class="stats__label label" id="stats-fields">Fields</p>
+              <div class="stats__bar" aria-hidden="true">
+                {stats.fields.map((f, i) => (
+                  <span class="stats__seg" style={`--share: ${f.count}; --i: ${i}; --tone: ${Math.max(0.3, 1 - i * 0.22)}`} />
+                ))}
+              </div>
+              <ul class="stats__legend" aria-labelledby="stats-fields">
+                {stats.fields.map((f, i) => (
+                  <li style={`--tone: ${Math.max(0.3, 1 - i * 0.22)}`}>
+                    <span class="stats__swatch" aria-hidden="true" />
+                    {f.label} <span class="stats__count">{f.count}</span>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )
+        }
+      </section>
+    </div>
 
     <div class="about__text">
-      <p class="about__kicker label" aria-hidden="true">// Operator record</p>
-      <h1 class="about__name" id="about-name">{d.name}<span class="cursor" aria-hidden="true"></span></h1>
-      {d.role && <p class="about__role">{d.role}</p>}
-
-      <dl class="readout">
-        {d.handle && (<><dt>Handle</dt><dd>{d.handle}</dd></>)}
-        {d.location && (<><dt>Location</dt><dd>{d.location}</dd></>)}
-        {d.status && (<><dt>Status</dt><dd>{d.status}</dd></>)}
-        <dt>Archive</dt>
-        <dd>{entries} {entries === 1 ? 'entry' : 'entries'}</dd>
-      </dl>
+      <h1 class="about__name" id="about-name"><span data-decode>{d.name}</span><span class="cursor" aria-hidden="true"></span></h1>
+      {d.role && <p class="about__role" data-decode>{d.role}</p>}
 
       <div class="about__intro">
         <Content />

@@ -42,8 +42,123 @@
   background: linear-gradient(0deg, rgb(0 0 0 / 0.85), transparent);
 }
 
-.about__kicker {
-  margin-bottom: 0.4rem;
+/* ── Operator record under the portrait ────────────────────────────────────
+   Handle and status from the About details, plus archive stats counted from
+   the projects in src/lib/stats.ts. The values decode into place
+   (src/scripts/decode.ts) and the field bar grows in, unless the visitor
+   prefers reduced motion. */
+.about__side {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+
+.stats {
+  --frame-cut: 12px;
+  --frame-fill: var(--c-bg-2);
+  padding: 1rem 1.1rem 1.1rem;
+  font-family: var(--font-ui);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Phones: the record is hidden, keeping the About section short. */
+@media (max-width: 759.98px) {
+  .stats {
+    display: none;
+  }
+}
+
+.stats__title {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.6rem;
+}
+
+.stats__rows {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  font-size: var(--step--1);
+}
+
+.stats__rows dt,
+.stats__rows dd {
+  padding-block: 0.4rem;
+  border-bottom: 1px dashed var(--line);
+}
+
+.stats__rows dt:last-of-type,
+.stats__rows dd:last-of-type {
+  border-bottom: 0;
+}
+
+.stats__rows dt {
+  color: var(--c-text-dim);
+}
+
+.stats__rows dd {
+  color: var(--c-primary);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  text-shadow: var(--glow);
+}
+
+.stats__label {
+  margin-top: 0.8rem;
+}
+
+.stats__bar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  margin-block: 0.5rem 0.65rem;
+}
+
+.stats__seg {
+  flex: var(--share) 1 0;
+  background: rgb(from var(--c-primary) r g b / var(--tone));
+  transform-origin: left;
+}
+
+.stats__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--step--2);
+  color: var(--c-text-dim);
+}
+
+.stats__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.stats__swatch {
+  width: 0.65em;
+  height: 0.65em;
+  background: rgb(from var(--c-primary) r g b / var(--tone));
+}
+
+.stats__count {
+  color: var(--c-primary);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stats__seg {
+    animation: stats-grow 0.9s var(--ease) both;
+    animation-delay: calc(0.3s + var(--i) * 0.12s);
+  }
+}
+
+@keyframes stats-grow {
+  from {
+    transform: scaleX(0);
+  }
 }
 
 .about__name {
@@ -53,57 +168,33 @@
   line-height: 0.95;
   text-transform: uppercase;
   text-shadow: var(--glow-strong);
+  text-wrap: balance;
 }
 
 .about__role {
-  margin-top: 0.5rem;
+  margin-top: 0.6rem;
   font-family: var(--font-ui);
   font-size: var(--step-1);
   letter-spacing: 0.08em;
   color: var(--c-primary);
-}
-
-.readout {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 0.25rem 1.25rem;
-  margin-block: 1.25rem;
-  padding: 0.85rem 1rem;
-  border-left: 2px solid var(--c-primary);
-  background: rgb(from var(--c-primary) r g b / 0.05);
-  font-family: var(--font-ui);
-  font-size: var(--step--1);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.readout dt {
-  color: var(--c-text-dim);
-}
-
-.readout dd {
-  color: var(--c-primary);
+  text-wrap: balance;
 }
 
 .about__intro {
   display: grid;
   gap: 0.9rem;
   max-width: 68ch;
-}
-
-.about__lists {
-  display: grid;
-  gap: 1rem 2rem;
   margin-top: 1.5rem;
 }
 
-@media (min-width: 1000px) {
-  .about__lists {
-    grid-template-columns: 1fr 1fr;
-  }
+/* Interests and expertise stacked, so each row of chips runs the full width. */
+.about__lists {
+  display: grid;
+  gap: 1.1rem;
+  margin-top: 1.75rem;
 }
 
-.about__lists h3 {
+.about__lists h2 {
   margin-bottom: 0.5rem;
 }
 
