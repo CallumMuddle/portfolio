@@ -12,13 +12,10 @@ These are labelled amber placeholder images made by `npm run placeholders` (`scr
 | --- | --- | --- | --- | --- |
 | Project covers | `src/content/projects/<project>/cover.webp` | WebP, JPG or PNG | 1600×900 (16:9) | Keep the main subject near the centre; set `coverPosition` if it gets cropped badly. Write `coverAlt` |
 | Project backgrounds | `src/content/projects/<project>/background.webp` | WebP or JPG | 2560×1440, ≤ 1 MB | Shown darkened behind the content. The site makes 960, 1440 and 1920px copies and downloads only the ones needed |
-| Gallery images (Cheating Card Game) | `src/content/projects/cheating-card-game/gallery-1…3.webp` | WebP, JPG or PNG | up to 2000px wide | Captions come from the Markdown |
-| Sample PDF (Cheating Card Game) | `src/content/projects/cheating-card-game/rules-placeholder.pdf` | any | — | Shows how download buttons work; replace or remove |
-| Sample playable build (Cheating Card Game) | `src/content/projects/cheating-card-game/prototype/` | web export | — | A tiny placeholder page; replace with a real web build or remove the embed |
 | Portrait | `src/content/about/portrait.webp` | WebP, JPG or PNG | 800×800 (square) | Write `portraitAlt` |
 | Template samples | `src/content/_template/project/*` | — | — | Never published; they show the template working |
 
-The example projects' **dates are placeholders too** (Unsubscribe's date comes from the brief). Each example page starts with a "Placeholder entry" note to remove once it's real.
+All the example projects have now been replaced with real write-ups. The project template in `src/content/_template/project/` still shows galleries, downloads and playable embeds in action. Running `npm run placeholders` may recreate the old sample images in project folders; nothing links to them, so they can be deleted.
 
 ## 2. Optional files you can add
 
