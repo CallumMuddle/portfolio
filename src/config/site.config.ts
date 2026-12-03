@@ -8,7 +8,7 @@
  */
 export const siteConfig = {
   /** Your name or portfolio identity. Shown in the nav bar and browser tab. */
-  name: 'OPERATOR NAME',
+  name: 'Callum Muddle',
 
   /** Short tag shown beside the name in the nav bar (keep it under ~12 characters). */
   callsign: 'PORTFOLIO',
