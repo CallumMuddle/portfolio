@@ -246,7 +246,7 @@ Put images **in the project's own folder**, next to its `index.md`, and refer to
 - **Default background:** with no file in `src/assets/backgrounds/`, the site draws an amber grid. Add `default.webp` (or `.jpg`/`.png`) there to use your own.
 - **Your logo:** put a single-colour SVG at `src/assets/icons/logo.svg` and it replaces the terminal mark in the nav bar. Draw it with `fill="currentColor"` or `stroke="currentColor"` to make it amber.
 - **Link previews** (the picture shown when your link is shared in chat apps and social media): add `src/assets/og.png` (or `.jpg`/`.webp`), 1200×630.
-- **Browser tab icon:** replace `public/favicon.svg`.
+- **Site icon** (browser tabs, search results, phone home screens): replace `public/favicon.svg` (a square design works best), then run `npm run favicons` to remake `favicon.ico`, `icon-192.png`, `icon-512.png` and `apple-touch-icon.png` from it.
 
 [ASSETS.md](ASSETS.md) lists every placeholder that needs replacing, with sizes and formats.
 
@@ -633,6 +633,7 @@ Run these in a terminal inside the project folder.
 | `npm run check-links` | After a build, checks every internal link and image |
 | `npm run placeholders` | Re-creates any missing placeholder images |
 | `npm run casing-texture` | Re-creates the scratched-metal texture on the casing |
+| `npm run favicons` | Re-creates the site icons from `public/favicon.svg` |
 
 ---
 

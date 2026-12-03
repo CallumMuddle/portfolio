@@ -12,6 +12,7 @@
     "check": "astro check",
     "placeholders": "node scripts/make-placeholders.mjs",
     "casing-texture": "node scripts/make-casing-texture.mjs",
+    "favicons": "node scripts/make-favicons.mjs",
     "check-links": "node scripts/check-links.mjs"
   },
   "engines": {
